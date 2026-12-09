@@ -55,7 +55,7 @@ jobs:
           # The new draft's id comes back from creating it: listing the
           # releases right after can miss it (v0.1.13's check had no id).
           if [ -z "$id" ]; then
-            id=$(gh api "repos/$REPO/releases" -f tag_name="$TAG" -f target_commitish="$SHA" -f name="iMessenger $TAG" -F body=@RELEASE_NOTES.md -F draft=true --jq .id)
+            id=$(gh api "repos/$REPO/releases" -f tag_name="$TAG" -f target_commitish="$SHA" -f name="VN Mess $TAG" -F body=@RELEASE_NOTES.md -F draft=true --jq .id)
           fi
           [ -n "$id" ] || { echo "No draft release for $TAG"; exit 1; }
           echo "id=$id" >> "$GITHUB_OUTPUT"
@@ -73,6 +73,10 @@ jobs:
           - platform: macos-15-intel
             target: x86_64-apple-darwin
           - platform: ubuntu-22.04
+            target: ''
+          # Linux on ARM (Asahi, Raspberry Pi, ARM laptops), built natively on
+          # GitHub's ARM runner (upstream fMess #78).
+          - platform: ubuntu-22.04-arm
             target: ''
           - platform: windows-latest
             target: ''
@@ -101,6 +105,19 @@ jobs:
           workspaces: './src-tauri -> target'
           key: ${{ matrix.target }}
       - run: npm ci
+      # On the ARM runner npm ci once skipped Tauri's CLI binary for the
+      # platform (an optional dependency) without failing (upstream #84).
+      - name: Make sure Tauri's CLI binary is there
+        shell: bash
+        run: |
+          node -e "require('@tauri-apps/cli')" 2> /dev/null && exit 0
+          version=$(node -p "require('@tauri-apps/cli/package.json').version")
+          case "$RUNNER_OS-$RUNNER_ARCH" in
+            Linux-ARM64) npm install --no-save "@tauri-apps/cli-linux-arm64-gnu@$version" ;;
+            Linux-X64) npm install --no-save "@tauri-apps/cli-linux-x64-gnu@$version" ;;
+            *) npm ci ;;
+          esac
+          node -e "require('@tauri-apps/cli')"
 
       # The Apple variables are set only when their secrets are: Tauri tries to
       # sign (or notarize) as soon as a variable exists, even when it is empty.
@@ -148,7 +165,7 @@ jobs:
           releaseId: ${{ needs.create-release.outputs.id }}
           # Still set, so latest.json points at this version's files.
           tagName: ${{ needs.create-release.outputs.tag }}
-          releaseName: iMessenger ${{ needs.create-release.outputs.tag }}
+          releaseName: VN Mess ${{ needs.create-release.outputs.tag }}
           releaseBody: See RELEASE_NOTES.md in this repository.
           releaseDraft: true
           includeUpdaterJson: true
@@ -164,6 +181,8 @@ jobs:
         run: |
           mkdir -p stable
           mac="iMessenger-mac-intel.dmg"
+          linux="iMessenger-linux"
+          if [ "$RUNNER_OS" = "Linux" ] && [ "$RUNNER_ARCH" = "ARM64" ]; then linux="iMessenger-linux-arm64"; fi
           if [ "${{ matrix.target }}" = "aarch64-apple-darwin" ]; then mac="iMessenger-mac-apple-silicon.dmg"; fi
           echo "$PATHS" | jq -r '.[]' | while read -r path; do
             if command -v cygpath >/dev/null; then path=$(cygpath -u "$path"); fi
@@ -171,9 +190,9 @@ jobs:
               *.dmg) cp "$path" "stable/$mac" ;;
               *-setup.exe) cp "$path" stable/iMessenger-windows-setup.exe ;;
               *.msi) cp "$path" stable/iMessenger-windows.msi ;;
-              *.AppImage) cp "$path" stable/iMessenger-linux.AppImage ;;
-              *.deb) cp "$path" stable/iMessenger-linux.deb ;;
-              *.rpm) cp "$path" stable/iMessenger-linux.rpm ;;
+              *.AppImage) cp "$path" "stable/$linux.AppImage" ;;
+              *.deb) cp "$path" "stable/$linux.deb" ;;
+              *.rpm) cp "$path" "stable/$linux.rpm" ;;
             esac
           done
           ls -la stable
@@ -214,7 +233,7 @@ jobs:
         run: |
           asset=$(gh api "repos/$REPO/releases/$ID" --jq '.assets[] | select(.name == "latest.json") | .id')
           gh api -H "Accept: application/octet-stream" "repos/$REPO/releases/assets/$asset" > latest.json
-          for platform in darwin-aarch64 darwin-x86_64 linux-x86_64 windows-x86_64; do
+          for platform in darwin-aarch64 darwin-x86_64 linux-x86_64 linux-aarch64 windows-x86_64; do
             jq -e ".platforms[\"$platform\"]" latest.json > /dev/null || { echo "latest.json has no $platform"; exit 1; }
           done
           jq -r '.platforms | keys | join(", ")' latest.json
