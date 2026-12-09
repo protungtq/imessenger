@@ -1,6 +1,6 @@
 //! Windows shows the chats with Microsoft's WebView2. Windows 10 and 11 come
-//! with it, but some trimmed-down builds remove it, and iMessenger's installer only
-//! adds it back while it runs. Without it no window can open, so iMessenger offers
+//! with it, but some trimmed-down builds remove it, and VN Mess's installer only
+//! adds it back while it runs. Without it no window can open, so VN Mess offers
 //! Microsoft's installer instead of Tauri's error, whose link can't be clicked.
 
 use windows_sys::Win32::UI::{
@@ -23,12 +23,12 @@ pub fn check() -> bool {
     let lang = i18n::system();
     let text = wide(pick(
         lang,
-        "iMessenger shows Messenger with Microsoft WebView2. Windows 10 and 11 come with it, \
-         but it is missing on this PC.\n\nDownload Microsoft's installer now? Run it, then open iMessenger again.",
-        "iMessenger dùng Microsoft WebView2 để hiện Messenger. Windows 10 và 11 có sẵn WebView2, \
-         nhưng máy này lại không có.\n\nTải bộ cài của Microsoft về ngay? Chạy bộ cài xong thì mở lại iMessenger.",
+        "VN Mess shows Messenger with Microsoft WebView2. Windows 10 and 11 come with it, \
+         but it is missing on this PC.\n\nDownload Microsoft's installer now? Run it, then open VN Mess again.",
+        "VN Mess dùng Microsoft WebView2 để hiện Messenger. Windows 10 và 11 có sẵn WebView2, \
+         nhưng máy này lại không có.\n\nTải bộ cài của Microsoft về ngay? Chạy bộ cài xong thì mở lại VN Mess.",
     ));
-    let title = wide(pick(lang, "iMessenger needs WebView2", "iMessenger cần WebView2"));
+    let title = wide(pick(lang, "VN Mess needs WebView2", "VN Mess cần WebView2"));
     unsafe {
         let answer = MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_YESNO | MB_ICONWARNING);
         if answer == IDYES {

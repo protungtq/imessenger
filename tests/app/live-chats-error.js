@@ -2,9 +2,9 @@
 // and can't start again, as it did in the background on macOS 27. Messenger's
 // own calls: setPreventWorkerRestart, terminateWorker; then the worker gets
 // work (reading ahead encrypted chats further down the list, which opens no
-// chat). live-check.sh watches what iMessenger does (its recover: lines).
+// chat). live-check.sh watches what VN Mess does (its recover: lines).
 //
-// __CASE__: first  iMessenger should reload by itself
+// __CASE__: first  VN Mess should reload by itself
 //           again  as if it had just done so: the screen should stay
 const CASE = '__CASE__';
 const lazy = (names) =>

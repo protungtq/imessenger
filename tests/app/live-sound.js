@@ -1,10 +1,10 @@
 // Live check, sound: whether a notification rings, decided as on Windows
 // (window.__imessengerRingAnywhere, debug builds; see shouldRing in
 // 14-notifications.js), with Messenger's real sound (playChatTabSound, played
-// by SoundPlayer through iMessenger's Web Audio) and Messenger's real preferences:
+// by SoundPlayer through VN Mess's Web Audio) and Messenger's real preferences:
 // Do Not Disturb and its sounds, turned off and back on as they were, and the
 // Mac muted (live-check.sh mutes it on "sound: mute"). Each case raises a test
-// notification "iMessenger live check S<n>"; live-check.sh compares what iMessenger's
+// notification "VN Mess live check S<n>"; live-check.sh compares what VN Mess's
 // native side was told (its debug log) with what the case wants, and checks
 // that Messenger's sound did play where the case needs it.
 const lazy = (names) =>
@@ -38,7 +38,7 @@ if (!theirs) return { error: 'no message from someone else on this computer' };
 // just come in.
 const fresh = () => ({ ...theirs, timestampMs: I64.of_float(Date.now()) });
 // Whether Messenger asked SoundPlayer to play, and whether a sound came out
-// (iMessenger plays Messenger's sounds through Web Audio).
+// (VN Mess plays Messenger's sounds through Web Audio).
 let plays = 0;
 let heard = 0;
 const playerPlay = player.play;
@@ -70,7 +70,7 @@ let count = 0;
 // (true) or must not have (false) just before.
 const notify = async (name, want, { ping: wantPing, ...options } = {}) => {
   const id = `S${++count}`;
-  new Notification(`iMessenger live check ${id}`, { body: name, tag: `imessenger-live-${id}-${Date.now()}`, ...options });
+  new Notification(`VN Mess live check ${id}`, { body: name, tag: `imessenger-live-${id}-${Date.now()}`, ...options });
   await pause(1500);
   cases.push({ id, name, want, ping: wantPing ?? null, pinged });
   pinged = null;
@@ -79,7 +79,7 @@ const notify = async (name, want, { ping: wantPing, ...options } = {}) => {
 // Messenger's sound is held back.
 const notifyThenPing = async (name) => {
   const id = `S${++count}`;
-  new Notification(`iMessenger live check ${id}`, { body: name, tag: `imessenger-live-${id}-${Date.now()}` });
+  new Notification(`VN Mess live check ${id}`, { body: name, tag: `imessenger-live-${id}-${Date.now()}` });
   const before = { plays, heard };
   await pause(50);
   try {

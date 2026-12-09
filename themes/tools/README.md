@@ -26,12 +26,12 @@ themes/tools/run.sh themes/tools/bench.js 200 --env IMESSENGER_WINDOW_SIZE=1744x
 themes/tools/run.sh themes/tools/typing-dots.js 1500     # ask the person to keep a busy chat open
 ```
 
-Every probe runs in the real Messenger account of whoever runs iMessenger. They are read-only:
+Every probe runs in the real Messenger account of whoever runs VN Mess. They are read-only:
 they open only read chats (not bold in the list), never send, and empty any box they typed
-in. `run.sh` and `shoot.sh` quit the running iMessenger first; `shoot.sh` also writes `theme` and
+in. `run.sh` and `shoot.sh` quit the running VN Mess first; `shoot.sh` also writes `theme` and
 `zoom` into the real `settings.json`. Back it up before and restore it after (testing.md).
 
 Numbers from 2026-11-02 (M2 Pro, built-in 120 Hz screen, 1395×862): Chrome 119 fps at rest,
-iMessenger 0.1.26 60 fps, iMessenger 0.1.28 119 fps; typing key to screen 12 ms Chrome, 17 ms iMessenger
-0.1.28; six chats opened: 3 frames over 50 ms in Chrome, 10 to 11 in iMessenger, 15 to 16 in
-WebKit without iMessenger's script.
+VN Mess 0.1.26 60 fps, VN Mess 0.1.28 119 fps; typing key to screen 12 ms Chrome, 17 ms VN Mess
+0.1.28; six chats opened: 3 frames over 50 ms in Chrome, 10 to 11 in VN Mess, 15 to 16 in
+WebKit without VN Mess's script.

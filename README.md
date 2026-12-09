@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="https://opengraph.githubassets.com/b94b7dd155836337e13f1ffb826e710cdd35919dfdfb89ec9fddcb25bfedc23f/protungtq/imessenger/releases/tag/" width="128" alt="iMessenger">
+  <img src="https://opengraph.githubassets.com/b94b7dd155836337e13f1ffb826e710cdd35919dfdfb89ec9fddcb25bfedc23f/protungtq/imessenger/releases/tag/" width="128" alt="VN Mess">
 </p>
 
-<h1 align="center">iMessenger</h1>
+<h1 align="center">VN Mess</h1>
 
-> **iMessenger** — a personal rebrand of [fMess](https://github.com/toanbku/fmess) by Toan Ho (MIT). Same code, new name and icon; updates point at this repository instead of the original.
+> **VN Mess** — a personal rebrand of [fMess](https://github.com/toanbku/fmess) by Toan Ho (MIT). Same code, new name and icon; updates point at this repository instead of the original.
 
 
 <p align="center">
@@ -26,7 +26,7 @@
 
 
 Meta shut down the Messenger desktop apps in December 2025 and messenger.com in
-April 2026; chats on the web now live at facebook.com/messages. iMessenger gives them
+April 2026; chats on the web now live at facebook.com/messages. VN Mess gives them
 a window of their own again and makes it feel like the old app.
 
 ## Features
@@ -38,7 +38,7 @@ a window of their own again and makes it feel like the old app.
   over the page like the old app.
 - **Block Typing.** Nobody sees "typing…" while you draft.
 - **Messenger's settings in one place.** Sounds, Do Not Disturb, dark mode and
-  active status next to iMessenger's own, synced with your phone.
+  active status next to VN Mess's own, synced with your phone.
 - **Themes.** Messenger's own look, or Zalo, WhatsApp and Teams looks, each in light
   and dark. Add your own from a CSS file.
 - **Keyboard first.** Shortcuts below; opening a chat puts the cursor in its message box.
@@ -47,7 +47,7 @@ a window of their own again and makes it feel like the old app.
   when the window is closed.
 - **Clean links.** Links in chats open in your browser without Facebook's
   redirect and tracking tags.
-- **Updates itself.** iMessenger checks GitHub for new versions and installs them
+- **Updates itself.** VN Mess checks GitHub for new versions and installs them
   when you say so.
 - **Small.** A few MB, because it uses the system webview instead of bundling Chromium.
 
@@ -68,9 +68,9 @@ On a Mac you can also use Homebrew: `brew install --cask toanbku/tap/imessenger`
 The Mac app is signed and notarized by Apple, so it opens like any other app.
 
 If Windows says it protected your PC, click **More info**, then **Run anyway**:
-iMessenger isn't code-signed for Windows yet, so SmartScreen doesn't know it.
+VN Mess isn't code-signed for Windows yet, so SmartScreen doesn't know it.
 
-If iMessenger says it can't find the WebView2 Runtime, install it from [Microsoft's WebView2 page](https://developer.microsoft.com/microsoft-edge/webview2) (Evergreen): Windows 10 and 11 include it, but some trimmed-down builds remove it.
+If VN Mess says it can't find the WebView2 Runtime, install it from [Microsoft's WebView2 page](https://developer.microsoft.com/microsoft-edge/webview2) (Evergreen): Windows 10 and 11 include it, but some trimmed-down builds remove it.
 
 ## Keyboard shortcuts
 
@@ -90,7 +90,7 @@ On Windows and Linux, use Ctrl instead of ⌘.
 
 Checked on November 1, 2026: each project's GitHub page, its latest Mac download (Apple silicon) and macOS's own signature check.
 
-| | iMessenger | [Messenger Next](https://github.com/rozsazoltan/messenger) | [Caprine](https://github.com/sindresorhus/caprine) | [Ferdium](https://github.com/ferdium/ferdium-app) | A browser tab |
+| | VN Mess | [Messenger Next](https://github.com/rozsazoltan/messenger) | [Caprine](https://github.com/sindresorhus/caprine) | [Ferdium](https://github.com/ferdium/ferdium-app) | A browser tab |
 |---|---|---|---|---|---|
 | Made for | Messenger | Messenger | Messenger | Many services in one app | All of Facebook, feed included |
 | Source code | Open (MIT) | Closed | Open (MIT) | Open (Apache 2.0) | – |
@@ -99,13 +99,13 @@ Checked on November 1, 2026: each project's GitHub page, its latest Mac download
 | Mac app signed | Yes, notarized | No | Yes | Yes, notarized | – |
 | Latest release | November 2026 | September 2026 | January 2026, before messenger.com closed | September 2026 | – |
 
-Why the source matters: a Messenger app holds your Facebook login and sees every message. iMessenger's code is public, so anyone can check what it does with them and build it themselves; a closed-source app has to be taken on its developer's word.
+Why the source matters: a Messenger app holds your Facebook login and sees every message. VN Mess's code is public, so anyone can check what it does with them and build it themselves; a closed-source app has to be taken on its developer's word.
 
 ## Privacy
 
-iMessenger shows facebook.com/messages in your system's own webview. You sign in on
-Facebook's page; iMessenger never sees your password, has no server and sends no
-analytics. The page can ask iMessenger for only a handful of things, like showing a
+VN Mess shows facebook.com/messages in your system's own webview. You sign in on
+Facebook's page; VN Mess never sees your password, has no server and sends no
+analytics. The page can ask VN Mess for only a handful of things, like showing a
 notification (`src-tauri/capabilities/messenger-web.json`); it can't read your
 files or run programs.
 
@@ -145,16 +145,16 @@ Other builds show plain notifications.
 
 ## How it works
 
-The window loads facebook.com/messages directly. iMessenger adds one script to the
+The window loads facebook.com/messages directly. VN Mess adds one script to the
 page (`src-tauri/src/inject/`, joined into one script at build time) that restyles it through Facebook's own CSS
 variables, adds the shortcuts and settings, and hands notifications to the
 operating system. Calls in encrypted chats use Facebook's own WebKit path,
-which Facebook keeps behind a flag; iMessenger turns it on (Settings → Calls).
+which Facebook keeps behind a flag; VN Mess turns it on (Settings → Calls).
 
 ## Known limitations
 
 - Facebook changes its web app often; an update on their side can break something
-  until iMessenger catches up.
+  until VN Mess catches up.
 - On Linux, calls depend on WebKitGTK's WebRTC support.
 - On Windows and Linux, the webview may throttle a hidden window.
 
@@ -162,7 +162,7 @@ which Facebook keeps behind a flag; iMessenger turns it on (Settings → Calls).
 
 Made with ♥ by [Toan Ho](https://github.com/toanbku).
 
-iMessenger is not affiliated with, endorsed by or sponsored by Meta Platforms, Inc.
+VN Mess is not affiliated with, endorsed by or sponsored by Meta Platforms, Inc.
 Messenger and Facebook are trademarks of Meta Platforms, Inc.
 
 ## License

@@ -125,7 +125,7 @@ pub fn test_notification<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
 
 /// Windows shows notifications only from apps it knows by their app ID
 /// (AppUserModelID): the installer's Start menu shortcut carries it, but the
-/// MSI's doesn't, and a copy run from elsewhere has none. So iMessenger registers
+/// MSI's doesn't, and a copy run from elsewhere has none. So VN Mess registers
 /// the ID itself, with its name and icon, and runs under it. The name is the
 /// one at the top of each notification: the App name from Settings.
 #[cfg(windows)]
@@ -182,7 +182,7 @@ pub fn name_app_id<R: Runtime>(app: &AppHandle<R>, name: &str) {
     }
 }
 
-/// Called by inject.js when a chat is read in iMessenger: its notifications go, as
+/// Called by inject.js when a chat is read in VN Mess: its notifications go, as
 /// in the old desktop app.
 #[tauri::command]
 pub fn clear_notifications(thread: String) {
@@ -194,7 +194,7 @@ pub fn clear_notifications(thread: String) {
     let _ = thread;
 }
 
-/// A click on a notification brings iMessenger forward and replays the click in
+/// A click on a notification brings VN Mess forward and replays the click in
 /// the page, so Messenger's own handler opens the right conversation.
 pub fn route_clicks<R: Runtime>(app: &AppHandle<R>) -> tauri_plugin_notification::Result<()> {
     #[cfg(target_os = "macos")]
@@ -229,7 +229,7 @@ pub fn apply_language(lang: Lang) {
 }
 
 /// A reply typed in a notification: the page sends it in that chat, without
-/// bringing iMessenger forward.
+/// bringing VN Mess forward.
 #[cfg(target_os = "macos")]
 fn send_reply<R: Runtime>(app: &AppHandle<R>, id: i32, thread: String, text: String) {
     // Answering a chat reads it, as opening it does.
@@ -330,14 +330,14 @@ mod communication {
 
     define_class!(
         #[unsafe(super(NSObject))]
-        #[name = "iMessengerNotificationDelegate"]
+        #[name = "VNMessNotificationDelegate"]
         struct Delegate;
 
         unsafe impl NSObjectProtocol for Delegate {}
 
         unsafe impl UNUserNotificationCenterDelegate for Delegate {
-            // iMessenger notifies only while its window isn't the active one, which
-            // may be while iMessenger itself is frontmost.
+            // VN Mess notifies only while its window isn't the active one, which
+            // may be while VN Mess itself is frontmost.
             #[unsafe(method(userNotificationCenter:willPresentNotification:withCompletionHandler:))]
             fn will_present(
                 &self,
@@ -398,7 +398,7 @@ mod communication {
         set_categories(lang);
         let delegate: Retained<Delegate> = unsafe { msg_send![Delegate::class(), new] };
         center.setDelegate(Some(ProtocolObject::from_ref(&*delegate)));
-        // The center holds its delegate weakly, and iMessenger needs it until it quits.
+        // The center holds its delegate weakly, and VN Mess needs it until it quits.
         std::mem::forget(delegate);
         let done = RcBlock::new(|_granted: Bool, error: *mut NSError| {
             if let Some(error) = unsafe { error.as_ref() } {
@@ -464,7 +464,7 @@ mod communication {
     }
 
     /// The content as a message from `sender`: macOS then shows their
-    /// picture (or the group's) and name in place of iMessenger's icon and title.
+    /// picture (or the group's) and name in place of VN Mess's icon and title.
     fn from_sender(
         content: &UNNotificationContent,
         sender: &Sender,

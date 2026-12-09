@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A local HTTPS proxy that can cut the network, for iMessenger's live checks.
+"""A local HTTPS proxy that can cut the network, for VN Mess's live checks.
 
 The debug app sends its page's traffic through it (IMESSENGER_PROXY, see
 live-check.sh). It only tunnels (CONNECT): it never sees inside TLS.

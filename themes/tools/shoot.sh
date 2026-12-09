@@ -7,7 +7,7 @@
 # DEMO=<file.js> runs another copy of demo-shot.js, e.g. one that starts with
 # `const DEMO_LANG = 'vi';` and/or `const DEMO_DARK = true;`.
 HERE=${0:A:h}
-APP=${IMESSENGER_APP:-$HERE/../../src-tauri/target/debug/bundle/macos/iMessenger.app}
+APP=${IMESSENGER_APP:-$HERE/../../src-tauri/target/debug/bundle/macos/VN Mess.app}
 [[ -d $APP ]] || { echo "no debug build at $APP: run npx tauri build --debug --bundles app first" >&2; exit 1; }
 [[ -n $1 && -n $2 ]] || { echo "usage: shoot.sh <theme-id|none> <out.png>" >&2; exit 1; }
 F="$HOME/Library/Application Support/asia.so1.imessenger/settings.json"
@@ -15,7 +15,7 @@ D=${TMPDIR:-/tmp}/imessenger-shoot; mkdir -p $D
 PROBE=${DEMO:-$HERE/demo-shot.js}; PROBE=${PROBE:A}; OUT=${2:A}
 python3 -c "
 import json,sys; p=sys.argv[1]; d=json.load(open(p)); d['theme']=None if sys.argv[2]=='none' else sys.argv[2]; d['zoom']=1; json.dump(d, open(p,'w'), indent=2)" "$F" $1
-pkill -f "iMessenger.app/Contents/MacOS/imessenger"; sleep 1; rm -f $D/shot.log $OUT
+pkill -f "VN Mess.app/Contents/MacOS/imessenger"; sleep 1; rm -f $D/shot.log $OUT
 open --env IMESSENGER_PROBE=$PROBE --env IMESSENGER_PROBE_DELAY=12 --env IMESSENGER_WINDOW_SIZE=880x600 --env IMESSENGER_SNAPSHOT=$OUT --stderr $D/shot.log $APP
 for i in $(seq 1 60); do sleep 2; grep -q '\[snapshot\]\|no result' $D/shot.log 2>/dev/null && break; done
 grep '\[probe\]\|\[snapshot\]' $D/shot.log | cut -c1-600

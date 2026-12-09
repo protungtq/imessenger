@@ -1,6 +1,6 @@
 """Restore the binary files (app icons) that are kept in this repo as base64.
 
-The iMessenger repository stores its icon PNG/ICO/ICNS files encoded in
+The VN Mess repository stores its icon PNG/ICO/ICNS files encoded in
 branding/b64/*.json so the whole tree stays text. Run this once after
 cloning, before building (the Release workflow runs it automatically):
 

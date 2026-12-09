@@ -1,4 +1,4 @@
-/* iMessenger theme
+/* VN Mess theme
    name: Teams
    preview: #ebebeb #ebebeb #ffffff #e8ebfa #f5f5f5
 */
@@ -194,7 +194,7 @@ html[data-imessenger-chats] :has(> [data-imessenger-list]) {
 
 /* Teams' title bar: a 48px band over the whole window (the window buttons
    stay where the system puts them), Messenger's search field centred in it,
-   "…" (iMessenger's Settings) and your picture at the right. Messenger's page
+   "…" (VN Mess's Settings) and your picture at the right. Messenger's page
    starts under the band (--header-height). Outside the chats only the strip
    under the window buttons is coloured (0 where the system draws the title
    bar). */
@@ -252,7 +252,7 @@ html[data-imessenger-chats] body::before {
     radial-gradient(circle 6px at calc(100% - 19px) 33px, #000 96%, transparent 100%);
 }
 /* Teams' sidebar button in the band, right of the window buttons: it folds
-   the app bar away and back (iMessenger's "sidebar" window button). */
+   the app bar away and back (VN Mess's "sidebar" window button). */
 html[data-imessenger-chats] body::after {
   content: "";
   position: fixed;
@@ -270,7 +270,7 @@ html[data-imessenger-chats] body::after {
 html[data-imessenger-chats][data-imessenger-sidebar-collapsed] body::after {
   -webkit-mask-image: {{icon:panel-left-text-20-regular}};
 }
-/* The strip iMessenger drags the window by (macOS) covers the whole band, with
+/* The strip VN Mess drags the window by (macOS) covers the whole band, with
    a hole for the search field; "…" and the picture take their own clicks. */
 html[data-imessenger-chats]:not([data-imessenger-media]) [data-tauri-drag-region] {
   height: var(--tm-band) !important;
@@ -303,7 +303,7 @@ html[data-imessenger-chats] [data-imessenger-list] > div:not(.imessenger-pane-ed
    Teams' order: Chat, Meet, People, Copilot (its own colour picture),
    Communities, Calendar, Activity. Under the pointer the slot turns white
    (#242424 in dark), the icon filled in Teams' gradient, and Teams' white
-   tooltip names it. They are --imessenger-buttons that do nothing; iMessenger marks
+   tooltip names it. They are --imessenger-buttons that do nothing; VN Mess marks
    the lit one (data-imessenger-hover). Chat, the open app, keeps its slot clear. */
 html[data-imessenger-chats] [data-imessenger-list] {
   --imessenger-buttons: chat 12 46 44, meet 12 90 44, people 12 134 44, copilot 12 178 44, communities 12 222 44, calendar 12 266 44, activity 12 310 44;
@@ -505,7 +505,7 @@ html[data-imessenger-chats] [data-imessenger-list] a[href="/messages/new/"]:hove
   -webkit-mask-image: {{icon:compose-20-filled}};
 }
 
-/* Search: Teams' box in the band is iMessenger's own (#imessenger-search-box, asked
+/* Search: Teams' box in the band is VN Mess's own (#imessenger-search-box, asked
    for with --imessenger-search-box): it carries Messenger's placeholder and
    focuses Messenger's field, as ⌘K does. That field stays in the list,
    folded away until it is used; while searching it shows at the top of the
@@ -565,7 +565,8 @@ html[data-imessenger-media] #imessenger-search-box {
 /* Messenger's field (with its back button while searching) takes no room in
    the list and can't be seen, but can take the focus; with it, it covers the
    "Chat" title's row, and the results show under it. */
-html[data-imessenger-chats] [data-imessenger-list] > div > div > div:has(input[type="search"]) {
+html[data-imessenger-chats] [data-imessenger-list] > div > div > div:has(input[type="search"]):not(:has([role="grid"], [role="tablist"])),
+html[data-imessenger-chats] [data-imessenger-list] > div > div > div > div:has(input[type="search"]):not(:has([role="grid"], [role="tablist"])) {
   /* Over the title's row, which comes before it. */
   z-index: 5 !important;
   height: 0 !important;
@@ -1241,7 +1242,7 @@ html[data-imessenger-chats] [role="main"] [data-imessenger-ui="composer-bar"] > 
 }
 
 /* A message's hover actions: one Teams card (white, 8px corners, shadow16)
-   above the message, at its right: Teams' four quick reactions (iMessenger adds
+   above the message, at its right: Teams' four quick reactions (VN Mess adds
    them, --imessenger-quick-reactions), add-reaction, a divider, reply, more, in
    Teams' icons. Messenger's buttons are found by their icons (react, reply,
    more), in Teams' order. */
@@ -1269,7 +1270,7 @@ html[data-imessenger-chats] [role="main"] [data-scope="messages_table"] > [role=
   position: relative !important;
 }
 /* After a quick reaction the card goes, as Messenger's own actions do,
-   until the pointer leaves the message (iMessenger's data-imessenger-reacted). Kept
+   until the pointer leaves the message (VN Mess's data-imessenger-reacted). Kept
    in place, hidden: Messenger's picker is anchored to its react button. */
 html[data-imessenger-chats] [role="main"] [data-scope="messages_table"][data-imessenger-reacted] [role="toolbar"] > [role="presentation"] > [role="presentation"] {
   visibility: hidden !important;

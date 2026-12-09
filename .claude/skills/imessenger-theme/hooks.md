@@ -9,13 +9,13 @@ grep -rn "data-imessenger\|--imessenger\|imessenger-account\|UNDER_EVERY_THEME" 
 
 ## How the CSS reaches the page
 
-- iMessenger puts the chosen theme in `<style id="imessenger-theme">`, appended last to `<html>`
+- VN Mess puts the chosen theme in `<style id="imessenger-theme">`, appended last to `<html>`
   so it wins over Facebook's sheets. Its text is
   `[Facebook's light colours, if mode: light] + UNDER_EVERY_THEME + theme CSS` (`applyTheme`).
 - Call windows (popups, `window.opener`) get no theme. Calls always look like Facebook's.
 - **Opening comment** (`header()` in themes.rs):
   ```css
-  /* iMessenger theme
+  /* VN Mess theme
      name: Teams
      preview: #rail #list #chat #your-bubble #their-bubble
   */
@@ -37,7 +37,7 @@ grep -rn "data-imessenger\|--imessenger\|imessenger-account\|UNDER_EVERY_THEME" 
   `!important`, which outweighs the usual `html :is(div, span, …)` font rule of a theme. The
   theme's sizes, weights and pseudo-element fonts stay.
 
-## Attributes and variables iMessenger sets
+## Attributes and variables VN Mess sets
 
 | Hook | Where / when | Use it for |
 |---|---|---|
@@ -49,16 +49,16 @@ grep -rn "data-imessenger\|--imessenger\|imessenger-account\|UNDER_EVERY_THEME" 
 | `--imessenger-avatar` (inline on `<html>`) | `url("…")` of your profile picture; Facebook URLs expire, so it is refreshed every 10 min | a background layer. Always give a fallback: `var(--imessenger-avatar, <gradient>)` |
 | `--imessenger-title-bar` (on `:root`) | 28px in the main window on macOS (the strip under the window buttons); 0 on Windows/Linux and in popups | height of a drawn title strip (`html::before`) and anything placed under it |
 | `--header-height` | forced on every element: in the chats = the same inset; elsewhere 56px + inset (Facebook's top bar); 56px inside the viewer dialog | WhatsApp's strip uses it; prefer `--imessenger-title-bar`, which stays the strip's height outside the chats too. A theme may **raise** it in the chats for a taller title band: `html[data-imessenger-chats], html[data-imessenger-chats] * { --header-height: 48px !important }` (Teams); Messenger's page then starts under the band, and the viewer keeps its 56px (a more specific rule) |
-| `[data-tauri-drag-region]` | macOS only: iMessenger's transparent strip, `--imessenger-title-bar` tall, z-index max, that drags the window | A taller band can make it taller (`height: 48px !important`) and cut a hole where a real control sits (`clip-path: polygon(evenodd, outer…, hole…)`), so the control gets the clicks. Window buttons (below) need no hole |
+| `[data-tauri-drag-region]` | macOS only: VN Mess's transparent strip, `--imessenger-title-bar` tall, z-index max, that drags the window | A taller band can make it taller (`height: 48px !important`) and cut a hole where a real control sits (`clip-path: polygon(evenodd, outer…, hole…)`), so the control gets the clicks. Window buttons (below) need no hole |
 | `html[data-imessenger-logged-out]` | login pages | (rarely needed) |
-| `html[data-imessenger-main]`, `[data-imessenger-overlay-scrollbars]` | iMessenger's own scroll bars: thin native overlay ones on macOS, hidden plus a floating `#imessenger-scroll-indicator` elsewhere | Don't restyle `::-webkit-scrollbar` against it. `--chat-scrollbar-thumb-color` is all a theme needs. |
+| `html[data-imessenger-main]`, `[data-imessenger-overlay-scrollbars]` | VN Mess's own scroll bars: thin native overlay ones on macOS, hidden plus a floating `#imessenger-scroll-indicator` elsewhere | Don't restyle `::-webkit-scrollbar` against it. `--chat-scrollbar-thumb-color` is all a theme needs. |
 | `html[data-imessenger-hide-avatars]`, `[data-imessenger-avatar="initial"/"none"]` | Hide profile pictures (Settings › Appearance) is on: people's pictures in the list, header, messages and details are swapped with `content: url(<initials svg>)` (`initial`), or left alone when not a person's (`none`) | Never use `content:` on people's pictures yourself; `zoom` and sizes are fine. Test the theme with it on |
 | `[data-imessenger-list]`, `[data-imessenger-chat-row]`, `.imessenger-pane-edge` | the chat list nav, the row holding chat + details, the 9px resize handles (z-index 5, line colour `--primary-button-background`) | Don't cover or hide the handles |
 
 ## `data-imessenger-ui` marks
 
 Facebook translates its aria-labels: a Vietnamese Facebook says "Tìm kiếm", not "Search".
-A theme that matched only English labels broke for those users (commit 396bd90). iMessenger
+A theme that matched only English labels broke for those users (commit 396bd90). VN Mess
 therefore marks the parts themes style by where they are and by their icons. `markUi()`
 runs every second (`syncPanes`) and after each click, and the composer is marked again on
 input, so a fresh DOM may go up to a second without its marks. A mark that no longer fits
@@ -133,16 +133,16 @@ negative `top` counts from the bottom (top = bottom + top − size).
 }
 ```
 
-- While the pointer is over one, iMessenger sets `--imessenger-hover-left` / `--imessenger-hover-top`,
+- While the pointer is over one, VN Mess sets `--imessenger-hover-left` / `--imessenger-hover-top`,
   `data-imessenger-hover="<name>"` and `cursor: pointer` on the nav (all removed when none is
   lit). The name lets a theme label the lit button (Teams' tooltips: the nav's free
   pseudo-element with `content: var(--label)`, the label set per
   `[data-imessenger-hover="…"]`) or treat one differently (Teams keeps the open app's slot
   clear). Paint a highlight at that position (default off-screen):
   `radial-gradient(…) var(--imessenger-hover-left, -100px) var(--imessenger-hover-top, -100px) / 40px 40px no-repeat`.
-- Clicks: **only `account` and `settings` do anything.** `account` opens iMessenger's native
+- Clicks: **only `account` and `settings` do anything.** `account` opens VN Mess's native
   account menu (your name, Settings…, Log Out) to the right of the button. `settings` opens
-  iMessenger's Settings. Every other name only lights up on hover.
+  VN Mess's Settings. Every other name only lights up on hover.
 - The native menu is not HTML. A theme can't restyle it or reproduce the target's profile
   card. Put the `account` button where the target shows your avatar, and stop there.
 
@@ -160,20 +160,20 @@ html[data-imessenger-chats]:not([data-imessenger-media]) {
 }
 ```
 
-- Hover: iMessenger sets `--imessenger-window-hover-left` / `--imessenger-window-hover-top` (window px),
+- Hover: VN Mess sets `--imessenger-window-hover-left` / `--imessenger-window-hover-top` (window px),
   `data-imessenger-window-hover="<name>"` and `cursor: pointer` on `:root`. Draw the highlight
   in a fixed pseudo-element at those positions (default off-screen).
-- Clicks: `account` opens iMessenger's native account menu **under** the button (kept inside the
+- Clicks: `account` opens VN Mess's native account menu **under** the button (kept inside the
   window), `settings` opens Settings, `sidebar` folds the theme's sidebar away and back
   (below); other names only light up. A press on one never starts a window drag, even over
   the macOS drag strip.
 - `sidebar` toggles `data-imessenger-sidebar-collapsed` on `<html>`, remembered in localStorage
-  (`imessenger.sidebarCollapsed`) for the next start. iMessenger only keeps the flag; the theme does
+  (`imessenger.sidebarCollapsed`) for the next start. VN Mess only keeps the flag; the theme does
   the folding. Teams' sidebar button hides the **app bar**, not the chat list: folded, the
   Teams theme drops the rail drawn in the list's padding (`padding-left: 0`, the
   pseudo-elements `display: none`, `--imessenger-buttons: none` so nothing there lights or
   clicks, the unread badge hidden) and the list starts at the window's edge.
-- iMessenger reads the list at most once a second.
+- VN Mess reads the list at most once a second.
 - Draw the pictures in fixed pseudo-elements with `pointer-events: none`: `body::before` and
   `body::after` (the Teams theme uses both), `html::before` is the strip/band.
 
@@ -181,8 +181,8 @@ html[data-imessenger-chats]:not([data-imessenger-media]) {
 
 Moving Messenger's own search field out of the list (`position: fixed` in a title band)
 looked right in WebKit snapshots and passed hit tests, but **on screen WebKit clipped it**
-(the list's panel is transformed so it can slide). Don't move it. Ask iMessenger for a box
-instead: `--imessenger-search-box: 1` on `:root` makes iMessenger add `#imessenger-search-box` to
+(the list's panel is transformed so it can slide). Don't move it. Ask VN Mess for a box
+instead: `--imessenger-search-box: 1` on `:root` makes VN Mess add `#imessenger-search-box` to
 `<body>`, a `role=button` div that carries the field's (translated) placeholder and
 focuses Messenger's field on click. Style the box where the target has its search; fold
 Messenger's field until it has the focus (Teams puts its row over the title row then).
@@ -190,12 +190,12 @@ Messenger's field until it has the focus (Teams puts its row over the title row 
 ## Quick reactions in a message's hover actions: `--imessenger-quick-reactions`
 
 `--imessenger-quick-reactions: 1f44d 2764 1f606 1f62e` on `:root` (codepoints, `_` between the
-parts of a sequence). iMessenger adds a `.imessenger-quick-reactions` group (`role=group`) first in
+parts of a sequence). VN Mess adds a `.imessenger-quick-reactions` group (`role=group`) first in
 the hovered message's actions, with one `.imessenger-quick-reaction` button per emoji
 (`data-emoji`, `aria-label` = the emoji), each holding Messenger's own emoji picture (an
-`<img>` from `emoji.php`, so a theme's emoji swap applies), or the emoji as text if iMessenger
+`<img>` from `emoji.php`, so a theme's emoji swap applies), or the emoji as text if VN Mess
 hasn't seen that picture yet: Messenger's emoji URLs carry a checksum (`/v9/t55/2/32/…`),
-so iMessenger knows the six of the reaction picker and learns others from the page. A click
+so VN Mess knows the six of the reaction picker and learns others from the page. A click
 opens Messenger's reaction picker for that message and picks the emoji there (which also
 takes it back if it is already yours); an emoji the picker lacks just closes it. Style the
 group inside the actions (`order`, sizes); hide it to opt out per place.
@@ -203,7 +203,7 @@ group inside the actions (`order`, sizes); hide it to opt out per place.
 After a quick-reaction click the message row (`[data-scope="messages_table"]`) carries
 `data-imessenger-reacted` until the pointer leaves it: hide the actions box for such rows, as
 Messenger's own actions close once a reaction is picked. Hide it with `visibility`, not
-`display: none`: Messenger's picker is anchored to the react button while iMessenger picks.
+`display: none`: Messenger's picker is anchored to the react button while VN Mess picks.
 
 ## A message's hover actions
 
@@ -235,7 +235,7 @@ UNDER_EVERY_THEME's `padding-bottom: 8px !important` on `> div`.
 
 ## `#imessenger-account`
 
-A 32px round `div[role=button]` that iMessenger puts first in the chat list header row (the row
+A 32px round `div[role=button]` that VN Mess puts first in the chat list header row (the row
 with `h1` "Chats" and `a[href="/messages/new/"]`). It opens the same native menu. Hide it
 (`display: none !important`) when the theme draws its own avatar button (WhatsApp does),
 or restyle it in place.
@@ -283,7 +283,7 @@ at the theme's own tokens (`var(--wa-…)`), so dark mode only swaps the tokens.
 | `--primary-text`, `--secondary-text`, `--placeholder-text` | text levels |
 | `--primary-icon`, `--secondary-icon`, `--placeholder-icon` | Facebook's icon colours |
 | `--blue-link` | links |
-| `--divider` | lines between panes and sections (also used by iMessenger's pane divider) |
+| `--divider` | lines between panes and sections (also used by VN Mess's pane divider) |
 | `--web-wash`, `--surface-background`, `--card-background`, `--messenger-card-background` | page and pane backgrounds |
 | `--comment-background`, `--input-background`, `--secondary-button-background` | fields and grey buttons |
 | `--hover-overlay` | hover tint. Drawn on top of menu items and buttons: keep it translucent, or the hovered item's text disappears |
@@ -291,7 +291,7 @@ at the theme's own tokens (`var(--wa-…)`), so dark mode only swaps the tokens.
 | `--popover-background` | menus, popovers |
 | `--notification-badge` | red badges |
 | `--chat-bubble-border-radius`, `--chat-bubble-padding-vertical`, `--chat-bubble-padding-horizontal` | bubble shape |
-| `--chat-outgoing-message-bubble-background-color`, `--chat-outgoing-message-background-gradient` | your bubbles. The shipped themes set the gradient to `initial` (flat bubbles). A `linear-gradient(…)` there is painted by iMessenger on your bubbles, fixed to the window (`background-attachment: fixed`, 07-layout.js), so the shade depends on where a bubble sits, as in Messenger's gradient chat themes. Untried in a theme: read that comment in 07-layout.js and test chats with and without their own chat theme |
+| `--chat-outgoing-message-bubble-background-color`, `--chat-outgoing-message-background-gradient` | your bubbles. The shipped themes set the gradient to `initial` (flat bubbles). A `linear-gradient(…)` there is painted by VN Mess on your bubbles, fixed to the window (`background-attachment: fixed`, 07-layout.js), so the shade depends on where a bubble sits, as in Messenger's gradient chat themes. Untried in a theme: read that comment in 07-layout.js and test chats with and without their own chat theme |
 | `--chat-incoming-message-bubble-background-color` | theirs |
 | `--chat-message-text-color`, `--chat-incoming-message-text-color`, `--chat-admin-text-color` | message text, system lines |
 | `--chat-replied-message-background-color` | the quoted message in a reply |
@@ -302,7 +302,7 @@ at the theme's own tokens (`var(--wa-…)`), so dark mode only swaps the tokens.
 | `--mwp-message-row-background` | message row (set `transparent`) |
 | `--reaction-pill-background-color`, `--reaction-pill-multireact-selected-color` | reaction pills under bubbles |
 
-iMessenger itself sets `--messenger-card-spacing: 0`, `--messenger-card-corner-radius: 0`,
+VN Mess itself sets `--messenger-card-spacing: 0`, `--messenger-card-corner-radius: 0`,
 `--messenger-card-box-shadow: none` in the chats (edge-to-edge panes). Leave those alone.
 
 ## Facebook's mode islands: the blocks every theme ends with
@@ -329,7 +329,7 @@ keep the text colour following its own background.
 ## CSS and performance gotchas (measured, not guessed)
 
 - **`:has()` to the left of a combinator** (`pane:has(x) h1`) makes WebKit restyle the whole
-  page whenever an element like `x` comes or goes anywhere. Use a iMessenger mark, or put a flag
+  page whenever an element like `x` comes or goes anywhere. Use a VN Mess mark, or put a flag
   variable on the pane and query it:
   ```css
   [role="main"] [data-imessenger-ui="details"] { --z-details: 1; }
@@ -349,7 +349,7 @@ keep the text colour following its own background.
 - **Text the theme writes** (`content: "Contact info"`, a placeholder drawn by `::after`) is
   in one language. Facebook's own text is translated. Only write the target's brand words,
   or accept that the theme speaks its home language (Zalo writes Vietnamese).
-- **Zoom.** People run iMessenger at other zooms (the maintainer at 1.25). Compare and measure
+- **Zoom.** People run VN Mess at other zooms (the maintainer at 1.25). Compare and measure
   at 1.0 (testing.md).
 - **Flags for descendants.** Anything that would be `x:has(y) z` becomes a custom property on
   `x:has(y)` plus `@container style(--flag: 1) { z { … } }` (Teams: read rows, reaction

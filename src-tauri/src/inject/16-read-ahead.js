@@ -2,7 +2,7 @@
   // messages in memory (its LightSpeed database lives only in the page).
   // Otherwise the list waits on the server (plain chats) or its worker's
   // encrypted store (end-to-end encrypted chats). Messenger reads ahead only
-  // for the chat under the pointer; iMessenger reads ahead, with the same calls,
+  // for the chat under the pointer; VN Mess reads ahead, with the same calls,
   // for the chats at the top of the list. Reading ahead opens no chat, so nothing is marked
   // as seen, and the older messages it brings in raise no notification
   // (Messenger notifies only for messages newer than any it has seen).
@@ -46,7 +46,7 @@
   };
 
   // A plain chat: the list shows rows from its newest range and asks for more
-  // when it has fewer than a page. iMessenger asks the server for the page before
+  // when it has fewer than a page. VN Mess asks the server for the page before
   // that range, as scrolling up (and Messenger's hover read-ahead) does.
   const newestRange = (db, ReQL, chat) =>
     ReQL.firstAsync(ReQL.fromTableDescending(db.tables.messages_ranges_v2__generated).getKeyRange(chat.threadKey));

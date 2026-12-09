@@ -1,12 +1,12 @@
 # Testing a theme in the real app
 
-iMessenger runs as the user, in the user's Messenger account. All the read-only rules from
+VN Mess runs as the user, in the user's Messenger account. All the read-only rules from
 extraction.md apply to tests and probes too: no sending, reacting, calling, or opening
 unread chats.
 
-## Quick loop (any system, the installed iMessenger)
+## Quick loop (any system, the installed VN Mess)
 
-iMessenger reads a theme added in Settings from its data folder on every page load:
+VN Mess reads a theme added in Settings from its data folder on every page load:
 
 | System | Theme file |
 |---|---|
@@ -26,7 +26,7 @@ reason. Remove it in Settings when
 done if it was only a test.
 
 Nothing to back up for this loop: it changes only the theme the user chose to add. You
-can't see iMessenger's window from here: ask the user for screenshots of what you need, light
+can't see VN Mess's window from here: ask the user for screenshots of what you need, light
 and dark, and compare them with the reference (on macOS the deep loop below takes its
 own). On Windows, `python3` may be `py` or `python`.
 
@@ -54,11 +54,11 @@ npx tauri build --debug --bundles app    # in the repo; only after Rust/inject.j
 ```
 
 The debug and installed apps share a bundle id and are single-instance: a second one only
-focuses the first. Always `pkill -f "iMessenger.app/Contents/MacOS/imessenger"` before launching
+focuses the first. Always `pkill -f "VN Mess.app/Contents/MacOS/imessenger"` before launching
 either.
 
 Other agents may need the debug app too. Convention: while
-`<scratchpad>/debug-app-busy` exists, don't launch the debug app, kill iMessenger or edit
+`<scratchpad>/debug-app-busy` exists, don't launch the debug app, kill VN Mess or edit
 settings.json; poll until it's gone. Put that check at the top of your run script.
 
 Reusable probes and a launcher are in `themes/tools/` (README there): `run.sh <probe.js>
@@ -81,21 +81,21 @@ zsh doesn't split an unquoted variable: `open $E …` with `E="--env A=1"` fails
   60, "no result"). A probe that waits for something only a person does (someone typing,
   the user pasting) sets it higher and keeps its own wait loop time-based. To chain two,
   wrap each in `await (async () => { … })()`.
-- `IMESSENGER_NO_INJECT=1` leaves iMessenger's page script out (WebKit and Facebook alone), to tell
-  whether a cost is iMessenger's or WebKit's.
+- `IMESSENGER_NO_INJECT=1` leaves VN Mess's page script out (WebKit and Facebook alone), to tell
+  whether a cost is VN Mess's or WebKit's.
 - `IMESSENGER_WINDOW_SIZE=880x600` sizes the window first (logical px). The site shots and the
   Chrome reference use 880×600.
 - `IMESSENGER_SNAPSHOT=<file.png>` (macOS) saves the page as the probe left it, through WebKit
   (no Screen Recording permission needed), at screen scale (1760×1200 on Retina).
 
 ```sh
-pkill -f "iMessenger.app/Contents/MacOS/imessenger"; sleep 1
+pkill -f "VN Mess.app/Contents/MacOS/imessenger"; sleep 1
 # zoom 1 to compare with the target at 100%, and no theme of its own (the probe brings one)
 python3 -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["zoom"]=1; d["theme"]=None; json.dump(d, open(p,"w"), indent=2)' "$F"
 rm -f $S/probe.log
 open --env IMESSENGER_PROBE=$S/apply.js --env IMESSENGER_PROBE_DELAY=12 --env IMESSENGER_WINDOW_SIZE=880x600 \
      --env IMESSENGER_SNAPSHOT=$S/$APP-light.png --stderr $S/probe.log \
-     src-tauri/target/debug/bundle/macos/iMessenger.app
+     src-tauri/target/debug/bundle/macos/VN Mess.app
 # then wait until the log has "[snapshot]" or "no result" (Monitor, or shoot.sh's polling loop)
 grep '\[probe\]\|\[snapshot\]' $S/probe.log | cut -c1-2000
 ```
@@ -106,7 +106,7 @@ unless you pass `--env IMESSENGER_SNAPSHOT=…`).
 ### Windows and Linux
 
 `npm install` once, then `npx tauri build --debug --no-bundle`, and run the binary with the
-variables set; it prints `[probe] …` to its own stderr. Quit the installed iMessenger first.
+variables set; it prints `[probe] …` to its own stderr. Quit the installed VN Mess first.
 `bench.js` and `typing.js` only define a function there: append
 `return await window.__imessengerBench();` (or `__imessengerTyping`) to a copy, as run.sh does.
 
@@ -225,7 +225,7 @@ return 'done';
 **Photo viewer.** A chat's photo opens in a layer over the page at the same address, with
 no dialog role (2026-11-02); `/messenger_media` is no longer the way in. Click the photo's
 `[role="button"]` wrapper in a message (`img` 100px or wider inside `[data-message-id]`),
-not other links: shared posts and link cards open in the system browser (links.rs). iMessenger
+not other links: shared posts and link cards open in the system browser (links.rs). VN Mess
 finds the layer by the download link in its top bar (`a[download]` outside `[role="main"]`).
 Escape closes it (Facebook's own), or the last button of that bar. `themes/tools/viewer.js`
 does the whole check: flag set, the theme's title and badge hidden, double-click zoom,
@@ -240,7 +240,7 @@ returns when the dots show. Don't type to trigger them: the dots are the other p
 ## Typing in a test
 
 Typing in a message box shows "typing…" to the people in that chat. Turn on `blockTyping`
-in settings.json for the test (iMessenger then sends "not typing"), use a read chat, never press
+in settings.json for the test (VN Mess then sends "not typing"), use a read chat, never press
 Enter, insert with `document.execCommand('insertText', false, ch)`, and empty the box after
 with `execCommand('selectAll')` + `execCommand('delete')` (works in WebKit; in Chrome it may
 not: use real keys there). Return `boxEmptyAfter` and check it.
@@ -285,8 +285,8 @@ Facebook. A reply bar left open stays in that chat for the user.
 ## Side by side
 
 - Reference: the target in your Chrome tab at 880×600 CSS px, 100% zoom, light and dark,
-  `save_to_disk` into `spec/ref/` (or the user's screenshots, screenshots.md). iMessenger:
-  `$S/$APP-light.png` / `-dark.png`, or the user's screenshots of iMessenger.
+  `save_to_disk` into `spec/ref/` (or the user's screenshots, screenshots.md). VN Mess:
+  `$S/$APP-light.png` / `-dark.png`, or the user's screenshots of VN Mess.
 - **Reference at 880×600 when Chrome won't resize** (the user's window is fullscreen): in
   your tab add a style `html, body { width: 880px !important; height: 600px !important;
   overflow: hidden !important } html { background: #ff00ff !important }` (keep the body's
@@ -308,7 +308,7 @@ Facebook. A reply bar left open stays in that chat for the user.
 
 Pictures that leave the machine show no real people. `themes/tools/shoot.sh <theme|none>
 <out.png>` (macOS, debug build) writes `theme` and `zoom: 1` into the **real
-settings.json** (back it up first), quits iMessenger, and runs `demo-shot.js` (made-up names,
+settings.json** (back it up first), quits VN Mess, and runs `demo-shot.js` (made-up names,
 pictures and lines; nothing real left visible).
 
 - Variants: copy demo-shot.js, prepend `const DEMO_LANG = 'vi';` and/or
@@ -325,14 +325,14 @@ pictures and lines; nothing real left visible).
 ## Restore (always, also after a failure)
 
 ```sh
-pkill -f "iMessenger.app/Contents/MacOS/imessenger"; sleep 1
+pkill -f "VN Mess.app/Contents/MacOS/imessenger"; sleep 1
 cp "$S/settings.backup.json" "$HOME/Library/Application Support/asia.so1.imessenger/settings.json"
 cp "$S/window-state.backup.json" "$HOME/Library/Application Support/asia.so1.imessenger/.window-state.json"
-open -a iMessenger
+open -a VN Mess
 ```
 
 On Windows and Linux, quit the debug binary, copy the backups back into the settings
-folder (SKILL.md, "Where things are"), and start the user's iMessenger again. Restore while no
-iMessenger runs: a running iMessenger writes its settings back on changes. Remove any theme file
-you put in iMessenger's `themes/` folder that the user didn't ask to keep. Close your Chrome
+folder (SKILL.md, "Where things are"), and start the user's VN Mess again. Restore while no
+VN Mess runs: a running VN Mess writes its settings back on changes. Remove any theme file
+you put in VN Mess's `themes/` folder that the user didn't ask to keep. Close your Chrome
 tabs.

@@ -23,7 +23,7 @@
       if (inViewer) viewerCloseTimer = setInterval(() => (placeViewerClose(), dropStaleZoom()), 100);
       else resetZoom();
       listenForViewerWheel(inViewer);
-      // On macOS iMessenger gives the photo/video viewer a regular title bar, so
+      // On macOS VN Mess gives the photo/video viewer a regular title bar, so
       // the viewer lays itself out below the window buttons as in a browser.
       setTimeout(() => window.__TAURI_INTERNALS__?.invoke('set_viewer_open', { open: inViewer }).catch(() => {}));
     }
@@ -87,7 +87,7 @@
   withRoot(syncRoute);
 
   // Facebook links in a chat (reels, posts, profiles) open in the browser, so
-  // iMessenger stays on the conversation. Keep this list in step with
+  // VN Mess stays on the conversation. Keep this list in step with
   // IN_APP_PATHS in links.rs, which handles the window.open() below.
   const IN_APP_PATHS = ['/messages', '/messenger_media', '/groupcall', '/videocall'];
   const isFacebookHost = (host) =>

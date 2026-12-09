@@ -1,11 +1,12 @@
 use std::{
+    collections::{BTreeMap, HashSet},
     fs,
     path::{Path, PathBuf},
     sync::Mutex,
 };
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager, Runtime, Theme};
+use tauri::{AppHandle, Manager, Runtime, Theme, WebviewWindow};
 use tauri_plugin_autostart::ManagerExt;
 
 use crate::{
@@ -16,7 +17,7 @@ use crate::{
     MAIN_WINDOW,
 };
 
-/// iMessenger's own preferences. Account settings (active status, sounds, dark
+/// VN Mess's own preferences. Account settings (active status, sounds, dark
 /// mode) stay in Facebook's Preferences, which sync with the phone app.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
@@ -27,7 +28,7 @@ pub struct Settings {
     /// Show the sender and text; otherwise just "New message".
     pub notification_preview: bool,
     pub badge: bool,
-    /// Closing the window keeps iMessenger running; otherwise it quits.
+    /// Closing the window keeps VN Mess running; otherwise it quits.
     pub close_to_tray: bool,
     pub zoom: f64,
     /// Turn on Facebook's WebKit path for calls in encrypted chats (macOS).
@@ -42,13 +43,13 @@ pub struct Settings {
     /// Windows set up in English nearly every Vietnamese word is underlined.
     pub spell_check: bool,
     /// Messenger's dark mode as last reported (ENABLED, DISABLED, USE_SYSTEM),
-    /// so iMessenger starts in the right colours before the page has loaded.
+    /// so VN Mess starts in the right colours before the page has loaded.
     pub messenger_dark_mode: Option<String>,
     /// The chosen theme (see themes.rs); none shows Messenger as it is.
     pub theme: Option<String>,
     /// The app's icon shows the theme's (see icon.rs).
     pub theme_icon: bool,
-    /// The name on iMessenger's windows, tray and notifications; none is "iMessenger".
+    /// The name on VN Mess's windows, tray and notifications; none is "VN Mess".
     pub app_name: Option<String>,
     /// The font Messenger's text is set in, over the theme's; none keeps
     /// Facebook's (or the theme's). Several can be given, comma-separated.
@@ -57,7 +58,13 @@ pub struct Settings {
     pub custom_icon: bool,
     /// Widths the panes were dragged to; none keeps Facebook's.
     pub pane_widths: PaneWidths,
-    /// iMessenger's own language, "en" or "vi"; none follows the system (i18n.rs).
+    /// Show pinned chats at the top of the inbox list (opt-in, off by default).
+    pub show_pinned_chats: bool,
+    /// Per-account local pinned-chat overrides (numeric thread IDs only),
+    /// merged in the page with Messenger's server-synced mobile pins.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub pinned_chats: BTreeMap<String, AccountPinnedChats>,
+    /// VN Mess's own language, "en" or "vi"; none follows the system (i18n.rs).
     pub language: Option<String>,
 }
 
@@ -69,6 +76,99 @@ pub struct PaneWidths {
     pub list: Option<u32>,
     /// The chat's details, beside the messages.
     pub details: Option<u32>,
+}
+
+/// Local pinned-chat overrides for one Facebook account (set_pinned_chats).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct AccountPinnedChats {
+    /// Locally pinned thread IDs (this device only).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub pinned: Vec<String>,
+    /// Server-pinned thread IDs hidden locally on this device.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub hidden: Vec<String>,
+    /// Custom display order when pinned chats were reordered on this device.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub order: Vec<String>,
+}
+
+const MAX_PINNED_CHATS: usize = 50;
+const MAX_PINNED_ORDER: usize = 100;
+const MAX_PINNED_ACCOUNTS: usize = 10;
+
+fn valid_numeric_id(value: &str) -> bool {
+    !value.is_empty() && value.len() <= 32 && value.bytes().all(|b| b.is_ascii_digit())
+}
+
+fn sanitize_ids(ids: Vec<String>, limit: usize) -> Vec<String> {
+    let mut seen = HashSet::new();
+    let mut out = Vec::new();
+    for id in ids {
+        if out.len() >= limit {
+            break;
+        }
+        if valid_numeric_id(&id) && seen.insert(id.clone()) {
+            out.push(id);
+        }
+    }
+    out
+}
+
+fn sanitize_pinned_chats(chats: AccountPinnedChats) -> AccountPinnedChats {
+    let hidden = sanitize_ids(chats.hidden, MAX_PINNED_CHATS);
+    let hidden_set: HashSet<&str> = hidden.iter().map(String::as_str).collect();
+    let pinned: Vec<String> = sanitize_ids(chats.pinned, MAX_PINNED_CHATS)
+        .into_iter()
+        .filter(|id| !hidden_set.contains(id.as_str()))
+        .collect();
+    let order: Vec<String> = sanitize_ids(chats.order, MAX_PINNED_ORDER)
+        .into_iter()
+        .filter(|id| !hidden_set.contains(id.as_str()))
+        .collect();
+    AccountPinnedChats { pinned, hidden, order }
+}
+
+fn update_account_pins(
+    map: &mut BTreeMap<String, AccountPinnedChats>,
+    account: String,
+    chats: AccountPinnedChats,
+) -> Result<bool, String> {
+    if !valid_numeric_id(&account) || account == "0" {
+        return Err("invalid account id".into());
+    }
+    let chats = sanitize_pinned_chats(chats);
+    let empty = chats.pinned.is_empty() && chats.hidden.is_empty() && chats.order.is_empty();
+    let existing = map.get(&account);
+    if (empty && existing.is_none()) || (!empty && existing == Some(&chats)) {
+        return Ok(false);
+    }
+    if empty {
+        map.remove(&account);
+    } else {
+        if !map.contains_key(&account) && map.len() >= MAX_PINNED_ACCOUNTS {
+            return Err("pinned accounts limit reached".into());
+        }
+        map.insert(account, chats);
+    }
+    Ok(true)
+}
+
+fn is_facebook_cookie_domain(domain: Option<&str>) -> bool {
+    let Some(domain) = domain else { return false };
+    let host = domain.trim_start_matches('.').to_ascii_lowercase();
+    host == "facebook.com" || host.ends_with(".facebook.com")
+}
+
+fn logged_in_account<R: Runtime>(window: &WebviewWindow<R>) -> Result<Option<String>, String> {
+    let cookies = window.cookies().map_err(|err| err.to_string())?;
+    Ok(cookies.into_iter().find_map(|c| {
+        (c.name() == "c_user"
+            && is_facebook_cookie_domain(c.domain())
+            && valid_numeric_id(c.value())
+            && c.value() != "0")
+            .then(|| c.value().to_string())
+    }))
 }
 
 impl Default for Settings {
@@ -92,6 +192,8 @@ impl Default for Settings {
             font: None,
             custom_icon: false,
             pane_widths: PaneWidths::default(),
+            show_pinned_chats: false,
+            pinned_chats: BTreeMap::new(),
             language: None,
         }
     }
@@ -99,7 +201,7 @@ impl Default for Settings {
 
 impl Settings {
     pub fn app_name(&self) -> &str {
-        self.app_name.as_deref().map(str::trim).filter(|name| !name.is_empty()).unwrap_or("iMessenger")
+        self.app_name.as_deref().map(str::trim).filter(|name| !name.is_empty()).unwrap_or("VN Mess")
     }
 
     pub fn font(&self) -> Option<&str> {
@@ -179,10 +281,11 @@ pub fn update_settings<R: Runtime>(
         let kept = (
             current.messenger_dark_mode.take(),
             std::mem::take(&mut current.pane_widths),
+            std::mem::take(&mut current.pinned_chats),
             current.custom_icon,
         );
         *current = settings;
-        (current.messenger_dark_mode, current.pane_widths, current.custom_icon) = kept;
+        (current.messenger_dark_mode, current.pane_widths, current.pinned_chats, current.custom_icon) = kept;
     })?;
 
     if settings.theme != previous.theme || settings.theme_icon != previous.theme_icon {
@@ -228,6 +331,12 @@ pub fn update_settings<R: Runtime>(
                 if settings.mac_calls { "1" } else { "0" }
             ));
         }
+        if settings.show_pinned_chats != previous.show_pinned_chats {
+            let _ = window.eval(format!(
+                "try {{ localStorage.setItem('imessenger.showPinnedChats', '{}'); }} catch {{}} location.reload();",
+                if settings.show_pinned_chats { "1" } else { "0" }
+            ));
+        }
     }
     Ok(view(&app, settings))
 }
@@ -243,7 +352,7 @@ pub fn messenger_sounds_on<R: Runtime>(app: &AppHandle<R>) -> bool {
 pub fn sync_messenger_prefs<R: Runtime>(app: AppHandle<R>, prefs: MessengerPrefs) -> Result<(), String> {
     let previous = app.state::<MessengerPrefsState>().0.lock().unwrap().replace(prefs.clone());
     if !matches!(previous, Some(previous) if previous.dark_mode == prefs.dark_mode) {
-        // iMessenger's windows (Settings, title bars, menus) look like Messenger.
+        // VN Mess's windows (Settings, title bars, menus) look like Messenger.
         app.set_theme(messenger_theme(Some(&prefs.dark_mode)));
     }
     if current(&app).messenger_dark_mode.as_deref() == Some(prefs.dark_mode.as_str()) {
@@ -261,6 +370,55 @@ pub fn set_pane_widths<R: Runtime>(app: AppHandle<R>, widths: PaneWidths) -> Res
     change(&app, |settings| settings.pane_widths = widths).map(drop)
 }
 
+/// Returns local pinned-chat overrides for the currently logged-in account only.
+#[tauri::command]
+pub async fn get_pinned_chats<R: Runtime>(
+    app: AppHandle<R>,
+    window: WebviewWindow<R>,
+) -> Result<AccountPinnedChats, String> {
+    if window.label() != MAIN_WINDOW {
+        return Err("unauthorized window".into());
+    }
+    let settings = current(&app);
+    if !settings.show_pinned_chats {
+        return Ok(AccountPinnedChats::default());
+    }
+    let Some(account) = logged_in_account(&window)? else {
+        return Ok(AccountPinnedChats::default());
+    };
+    Ok(settings.pinned_chats.get(&account).cloned().unwrap_or_default())
+}
+
+/// Called by inject.js when local pinned-chat overrides change for the logged-in account.
+#[tauri::command]
+pub async fn set_pinned_chats<R: Runtime>(
+    app: AppHandle<R>,
+    window: WebviewWindow<R>,
+    chats: AccountPinnedChats,
+) -> Result<(), String> {
+    if window.label() != MAIN_WINDOW {
+        return Err("unauthorized window".into());
+    }
+    if !current(&app).show_pinned_chats {
+        return Err("pinned chats disabled".into());
+    }
+    let Some(account) = logged_in_account(&window)? else {
+        return Err("not logged in".into());
+    };
+    let state = app.state::<SettingsState>();
+    let mut settings = state.0.lock().unwrap();
+    if !settings.show_pinned_chats {
+        return Err("pinned chats disabled".into());
+    }
+    let mut next = settings.clone();
+    if !update_account_pins(&mut next.pinned_chats, account, chats)? {
+        return Ok(());
+    }
+    save(&app, &next)?;
+    *settings = next;
+    Ok(())
+}
+
 /// The window theme for Messenger's dark mode setting; None follows the system.
 pub fn messenger_theme(dark_mode: Option<&str>) -> Option<Theme> {
     match dark_mode? {
@@ -276,9 +434,9 @@ pub fn messenger_theme(dark_mode: Option<&str>) -> Option<Theme> {
 pub fn set_messenger_pref<R: Runtime>(app: AppHandle<R>, name: String, value: serde_json::Value) -> Result<(), String> {
     let window = app
         .get_webview_window(MAIN_WINDOW)
-        .ok_or_else(|| pick(i18n::current(&app), "iMessenger's window is closed", "Cửa sổ iMessenger đang đóng"))?;
+        .ok_or_else(|| pick(i18n::current(&app), "VN Mess's window is closed", "Cửa sổ VN Mess đang đóng"))?;
     if let ("darkMode", Some(mode)) = (name.as_str(), value.as_str()) {
-        // Recolour iMessenger's windows together with the page, not after it reports.
+        // Recolour VN Mess's windows together with the page, not after it reports.
         app.set_theme(messenger_theme(Some(mode)));
     }
     let call = serde_json::to_string(&(name, value)).expect("JSON serializes");
@@ -287,7 +445,7 @@ pub fn set_messenger_pref<R: Runtime>(app: AppHandle<R>, name: String, value: se
         .map_err(|err| err.to_string())
 }
 
-/// Opens Messenger's own Preferences in iMessenger's window, or its Active Status
+/// Opens Messenger's own Preferences in VN Mess's window, or its Active Status
 /// page, for what the Settings window leaves to it.
 #[tauri::command]
 pub fn open_messenger_preferences<R: Runtime>(app: AppHandle<R>, section: Option<String>) {
@@ -337,6 +495,7 @@ pub fn page_settings<R: Runtime>(app: &AppHandle<R>, settings: &Settings) -> Str
         // The added files of that font (Settings › Font › Add…).
         "fontFaces": crate::fonts::faces_for(app, settings.font()),
         "paneWidths": settings.pane_widths,
+        "showPinnedChats": settings.show_pinned_chats,
         // For the notifications the page writes itself.
         "lang": Lang::from_setting(settings.language.as_deref()),
     })
@@ -363,7 +522,7 @@ pub fn set_custom_icon<R: Runtime>(app: &AppHandle<R>, on: bool) -> Result<(), S
     change(app, |settings| settings.custom_icon = on).map(drop)
 }
 
-/// Renames iMessenger's open windows and tray icon, and on Windows the name at the
+/// Renames VN Mess's open windows and tray icon, and on Windows the name at the
 /// top of its notifications; the Dock, the menu bar and the Start menu keep
 /// the name it was installed with, and so do macOS's notifications.
 fn apply_app_name<R: Runtime>(app: &AppHandle<R>, name: &str) {
@@ -413,7 +572,7 @@ fn save<R: Runtime>(app: &AppHandle<R>, settings: &Settings) -> Result<(), Strin
     })
 }
 
-/// Writes the file beside itself, then moves it over the old one: if iMessenger
+/// Writes the file beside itself, then moves it over the old one: if VN Mess
 /// stops halfway, the old file is still whole (moving replaces the file on
 /// Windows too).
 fn write_whole(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
@@ -441,5 +600,52 @@ mod tests {
         assert_eq!(fs::read_to_string(&path).unwrap(), "{\"zoom\": 1.25}");
         assert!(!path.with_extension("json.tmp").exists(), "the temporary file is left behind");
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn sanitizes_and_caps_pinned_chats() {
+        let cleaned = sanitize_pinned_chats(AccountPinnedChats {
+            pinned: vec!["123".into(), "123".into(), "abc".into(), "".into(), "456".into(), "789".into()],
+            hidden: vec!["456".into(), "456".into(), "bad!".into()],
+            order: vec!["789".into(), "456".into(), "123".into(), "789".into()],
+        });
+        assert_eq!(cleaned.pinned, vec!["123", "789"]);
+        assert_eq!(cleaned.hidden, vec!["456"]);
+        assert_eq!(cleaned.order, vec!["789", "123"]);
+
+        let many: Vec<String> = (1..=80).map(|n| n.to_string()).collect();
+        let capped = sanitize_pinned_chats(AccountPinnedChats { pinned: many, hidden: vec![], order: vec![] });
+        assert_eq!(capped.pinned.len(), MAX_PINNED_CHATS);
+
+        let mut accounts = BTreeMap::new();
+        for n in 1..=MAX_PINNED_ACCOUNTS {
+            assert_eq!(
+                update_account_pins(&mut accounts, n.to_string(), AccountPinnedChats { pinned: vec!["1".into()], ..Default::default() }),
+                Ok(true)
+            );
+        }
+        assert!(update_account_pins(
+            &mut accounts,
+            "999".into(),
+            AccountPinnedChats { pinned: vec!["1".into()], ..Default::default() }
+        )
+        .is_err());
+        // Updating an existing account or clearing it still works at the cap.
+        assert_eq!(
+            update_account_pins(&mut accounts, "1".into(), AccountPinnedChats { pinned: vec!["2".into()], ..Default::default() }),
+            Ok(true)
+        );
+        assert_eq!(update_account_pins(&mut accounts, "1".into(), AccountPinnedChats::default()), Ok(true));
+        assert_eq!(accounts.len(), MAX_PINNED_ACCOUNTS - 1);
+
+        assert!(is_facebook_cookie_domain(Some(".facebook.com")));
+        assert!(is_facebook_cookie_domain(Some("www.facebook.com")));
+        assert!(is_facebook_cookie_domain(Some("facebook.com")));
+        assert!(!is_facebook_cookie_domain(Some("evilfacebook.com")));
+        assert!(!is_facebook_cookie_domain(None));
+
+        let parsed: Settings = serde_json::from_str("{\"zoom\": 1.0}").unwrap();
+        assert!(!parsed.show_pinned_chats);
+        assert!(parsed.pinned_chats.is_empty());
     }
 }

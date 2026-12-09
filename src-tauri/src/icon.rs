@@ -1,8 +1,8 @@
-//! A picture chosen in Settings is iMessenger's icon. Otherwise, with the Zalo,
-//! WhatsApp or Teams theme, it becomes that app's logo with iMessenger's own as a
+//! A picture chosen in Settings is VN Mess's icon. Otherwise, with the Zalo,
+//! WhatsApp or Teams theme, it becomes that app's logo with VN Mess's own as a
 //! badge (branding/icon.py --themes), unless turned off in Settings; otherwise
-//! it is iMessenger's.
-//! Only while iMessenger runs, in the Dock (macOS), on its windows and taskbar
+//! it is VN Mess's.
+//! Only while VN Mess runs, in the Dock (macOS), on its windows and taskbar
 //! button (Windows, Linux) and in the tray; Finder, Start and the app
 //! launchers keep the icon it was installed with.
 
@@ -23,7 +23,7 @@ use crate::{
 const MAX_CUSTOM_SIZE: usize = 1024 * 1024;
 
 /// The icon at 256 (windows, tray) and 512 (Dock; none is the installed one).
-/// Themes the user adds, and Messenger's own look, get iMessenger's.
+/// Themes the user adds, and Messenger's own look, get VN Mess's.
 fn icon(theme: Option<&str>) -> (&'static [u8], Option<&'static [u8]>) {
     match theme {
         Some("zalo") => (
@@ -100,7 +100,7 @@ pub async fn choose_app_icon<R: Runtime>(app: AppHandle<R>) -> Result<bool, Stri
         return Err(pick(lang, "An icon can be at most 1 MB.", "Ảnh làm biểu tượng chỉ được nặng tối đa 1 MB.").into());
     }
     Image::from_bytes(&bytes).map_err(|_| {
-        pick(lang, "This file isn't a .png or .ico picture iMessenger can use.", "iMessenger không dùng được file này làm biểu tượng (.png hoặc .ico).")
+        pick(lang, "This file isn't a .png or .ico picture VN Mess can use.", "VN Mess không dùng được file này làm biểu tượng (.png hoặc .ico).")
     })?;
     let target = custom_path(&app).ok_or(pick(lang, "no config directory", "Không tìm thấy thư mục cài đặt"))?;
     target
@@ -116,7 +116,7 @@ pub async fn choose_app_icon<R: Runtime>(app: AppHandle<R>) -> Result<bool, Stri
     Ok(true)
 }
 
-/// Goes back to iMessenger's icon, or the theme's.
+/// Goes back to VN Mess's icon, or the theme's.
 #[tauri::command]
 pub fn reset_app_icon<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
     settings::set_custom_icon(&app, false)?;
@@ -127,7 +127,7 @@ pub fn reset_app_icon<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
     Ok(())
 }
 
-/// Shows the chosen theme's icon everywhere iMessenger has one.
+/// Shows the chosen theme's icon everywhere VN Mess has one.
 pub fn apply<R: Runtime>(app: &AppHandle<R>) {
     if let Some(image) = small(app) {
         #[cfg(not(target_os = "macos"))]

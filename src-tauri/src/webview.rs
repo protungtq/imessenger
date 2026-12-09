@@ -26,9 +26,9 @@ const MESSAGES_URL: &str = "https://www.facebook.com/messages/";
 /// The page script, joined from src/inject/ by build.rs.
 const INJECTED_SCRIPT: &str = include_str!(concat!(env!("OUT_DIR"), "/inject.js"));
 
-/// The app icon, shown on iMessenger's loading screen in place of Facebook's, unless
+/// The app icon, shown on VN Mess's loading screen in place of Facebook's, unless
 /// one was chosen in Settings. The window's script is set as it opens, so a
-/// picture chosen later shows there from iMessenger's next start.
+/// picture chosen later shows there from VN Mess's next start.
 const SPLASH_LOGO: &[u8] = include_bytes!("../icons/128x128@2x.png");
 const SPLASH_DARK: tauri::window::Color = tauri::window::Color(28, 28, 29, 255);
 const SPLASH_LIGHT: tauri::window::Color = tauri::window::Color(255, 255, 255, 255);
@@ -89,7 +89,7 @@ pub fn create_main_window<R: Runtime>(app: &AppHandle<R>, settings: &Settings) -
 /// WebKit draws a page at most about 60 times a second, even on a 120 Hz
 /// (ProMotion) screen where Chrome draws 120, so scrolling and animations
 /// looked less smooth than in a browser. Safari's Develop menu turns this off
-/// (Feature Flags: "Prefer Page Rendering Updates near 60fps"); iMessenger turns it
+/// (Feature Flags: "Prefer Page Rendering Updates near 60fps"); VN Mess turns it
 /// off too, through the same switch, where this WebKit has it.
 #[cfg(target_os = "macos")]
 fn draw_at_screen_rate<R: Runtime>(window: &tauri::WebviewWindow<R>) {
@@ -129,7 +129,7 @@ fn draw_at_screen_rate<R: Runtime>(window: &tauri::WebviewWindow<R>) {
 /// When the first load fails, as at login before the Mac is online, macOS's
 /// WebKit leaves the window white and doesn't try again (Windows and Linux
 /// show their own error page, which counts as arrived). So until a page
-/// arrives, iMessenger asks for it again, less and less often.
+/// arrives, VN Mess asks for it again, less and less often.
 fn retry_until_loaded<R: Runtime>(window: tauri::WebviewWindow<R>) {
     std::thread::spawn(move || {
         for seconds in [8, 15, 30].into_iter().chain(std::iter::repeat(60)) {
@@ -181,7 +181,7 @@ pub fn open_settings_window<R: Runtime>(app: &AppHandle<R>) {
 
 /// The Settings window's title.
 pub fn settings_title(lang: Lang) -> &'static str {
-    pick(lang, "iMessenger Settings", "Cài đặt iMessenger")
+    pick(lang, "VN Mess Settings", "Cài đặt VN Mess")
 }
 
 /// Called by inject.js when the photo/video viewer opens or closes. The viewer
@@ -231,7 +231,7 @@ fn allow_pinch<R: Runtime>(window: &tauri::WebviewWindow<R>) {
     });
 }
 
-/// Shows or hides "iMessenger" in the title bar; Tauri only sets this at creation.
+/// Shows or hides "VN Mess" in the title bar; Tauri only sets this at creation.
 #[cfg(target_os = "macos")]
 fn set_title_visible<R: Runtime>(window: &tauri::WebviewWindow<R>, visible: bool) {
     use objc2_app_kit::{NSWindow, NSWindowTitleVisibility};
@@ -265,7 +265,7 @@ fn focus_page<R: Runtime>(window: &tauri::WebviewWindow<R>) {
     });
 }
 
-/// Facebook lands on the news feed after logging in, but iMessenger is for chats.
+/// Facebook lands on the news feed after logging in, but VN Mess is for chats.
 /// Redirect at most once every few seconds so a server-side bounce can't loop.
 fn should_leave_feed(url: &Url) -> bool {
     static LAST_REDIRECT: AtomicU64 = AtomicU64::new(0);
@@ -329,9 +329,9 @@ fn configure<'a, R: Runtime, M: Manager<R>>(
 /// by its scrolling thread together with the content) only when AppKit
 /// prefers them, which follows System Settings and whether a mouse is
 /// connected; otherwise it draws classic always-on ones that take room from
-/// the page. iMessenger always wants overlay ones: inject.js otherwise hides the
-/// classic ones and draws an indicator of its own. A value in iMessenger's own
-/// defaults domain wins over the system-wide one, for iMessenger only.
+/// the page. VN Mess always wants overlay ones: inject.js otherwise hides the
+/// classic ones and draws an indicator of its own. A value in VN Mess's own
+/// defaults domain wins over the system-wide one, for VN Mess only.
 #[cfg(target_os = "macos")]
 pub fn prefer_overlay_scrollbars() {
     use objc2::runtime::AnyObject;
@@ -344,13 +344,13 @@ pub fn prefer_overlay_scrollbars() {
     unsafe { defaults.setObject_forKey(Some(value), &NSString::from_str("AppleShowScrollBars")) };
 }
 
-/// inject.js, preceded by what it needs from iMessenger: the title bar inset, its
+/// inject.js, preceded by what it needs from VN Mess: the title bar inset, its
 /// settings, and the logo and colours of the loading screen.
 fn initialization_script<R: Runtime>(app: &AppHandle<R>) -> String {
     use base64::Engine;
 
     // Debug builds: IMESSENGER_NO_INJECT=1 leaves the page as WebKit shows it, to
-    // measure what iMessenger's own script costs.
+    // measure what VN Mess's own script costs.
     if cfg!(debug_assertions) && std::env::var_os("IMESSENGER_NO_INJECT").is_some() {
         return String::new();
     }
@@ -411,10 +411,10 @@ fn open_popup<R: Runtime>(
     }
 }
 
-/// Where a popup of `size` sits centred on iMessenger's window. Pages centre their
+/// Where a popup of `size` sits centred on VN Mess's window. Pages centre their
 /// popups on their own window, but WKWebView reports it as having no size at
 /// the bottom of the screen, so Facebook's call window opened off the bottom
-/// of a screen iMessenger might not even be on.
+/// of a screen VN Mess might not even be on.
 fn centred_on_main_window<R: Runtime>(app: &AppHandle<R>, size: Option<(f64, f64)>) -> Option<(f64, f64)> {
     let main = app.get_webview_window(MAIN_WINDOW)?;
     let scale = main.scale_factor().ok()?;

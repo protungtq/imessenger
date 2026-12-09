@@ -25,7 +25,7 @@
       links[Math.max(0, Math.min(links.length - 1, current + step))]?.click();
     },
   };
-  // Also called from iMessenger's menu bar on macOS.
+  // Also called from VN Mess's menu bar on macOS.
   window.__imessengerShortcut = (name, arg) => onChatsPage() && shortcuts[name]?.(arg);
   // The menu bar's shortcuts (menu.rs), by key, with Ctrl.
   const MENU_KEYS = {
@@ -47,8 +47,8 @@
   window.addEventListener(
     'keydown',
     (event) => {
-      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
-      if (document.querySelector('[role="dialog"], [role="menu"]')) return;
+      if (event.key !== 'Escape' || !event.isTrusted || event.isComposing || event.defaultPrevented) return;
+      if (isViewerOpen() || document.querySelector('[role="dialog"], [role="menu"]')) return;
       const cancel = [...document.querySelectorAll('[data-imessenger-ui="record-cancel"]')].find(isVisible);
       if (!cancel) return;
       event.preventDefault();

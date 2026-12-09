@@ -6,7 +6,7 @@
   // In the chats the bar is hidden; elsewhere it stays, so there is always a
   // way back.
   //
-  // On macOS the title bar overlays the page (set by iMessenger before this
+  // On macOS the title bar overlays the page (set by VN Mess before this
   // script), so the page keeps a strip of __imessengerTitleBarInset pixels free
   // for the window buttons and dragging, and the bar moves below it.
   //
@@ -58,7 +58,7 @@
     html[${MEDIA}] [role="dialog"], html[${MEDIA}] [role="dialog"] * { --header-height: 56px !important; }
     html[${MEDIA}] [data-tauri-drag-region] { display: none; }
     /* Facebook shows the viewer's close button and logo in its top bar,
-       which iMessenger hides, and keeps the viewer's own copy transparent. Show
+       which VN Mess hides, and keeps the viewer's own copy transparent. Show
        that copy's close button (placeViewerClose moves it) without the logo. */
     html[${MEDIA}] [role="dialog"] > div:has(> a[href="/"]) {
       opacity: 1 !important;
@@ -100,6 +100,13 @@
        aspect-ratio flex box (photos in shared-post previews), which froze
        whole chats. Auto height looks the same there and takes milliseconds. */
     html[${CHATS}] img[height="100%"][width="100%"] { height: auto !important; }
+    /* Pressing Escape in an empty composer focuses a row in Messenger's
+       grid, drawing a full-width browser focus ring across the chat pane. */
+    html[${CHATS}] [role="main"] :is([data-scope="messages_table"], [role="row"], [role="gridcell"]):focus,
+    html[${CHATS}] [role="main"] :is([data-scope="messages_table"], [role="row"], [role="gridcell"]):focus-visible {
+      outline: none !important;
+      box-shadow: none !important;
+    }
   `;
   withRoot((root) => root.append(layoutStyle));
 

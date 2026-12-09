@@ -1,4 +1,4 @@
-//! iMessenger's own words, in English or Vietnamese: its menus, dialogs, Settings
+//! VN Mess's own words, in English or Vietnamese: its menus, dialogs, Settings
 //! window and the notifications it writes itself. Messenger's page follows
 //! the Facebook account's language instead.
 //!
@@ -29,7 +29,7 @@ impl Lang {
     }
 }
 
-/// The language iMessenger speaks now.
+/// The language VN Mess speaks now.
 pub fn current<R: Runtime>(app: &AppHandle<R>) -> Lang {
     Lang::from_setting(settings::current(app).language.as_deref())
 }

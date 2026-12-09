@@ -44,7 +44,7 @@ python3 themes/whatsapp/build.py            # writes src-tauri/themes/whatsapp.c
 Sections are named by their comment headers. Write a new theme in the same order.
 
 1. **Opening comment.** `name`, `preview` (rail, list, chat, your bubble, theirs). No `mode:`.
-2. **`@font-face "iMessenger Roboto"`** from `{{font}}`, `font-weight: 100 900`. Give the font a
+2. **`@font-face "VN Mess Roboto"`** from `{{font}}`, `font-weight: 100 900`. Give the font a
    name of its own, so a locally installed one doesn't clash.
 3. **"WhatsApp's colours, light and, while Messenger is dark, dark."** The theme's own tokens
    `--wa-*` on `:root`, the same names again under `html[data-imessenger-dark]`. Every rule below

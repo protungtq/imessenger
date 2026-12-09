@@ -1,4 +1,4 @@
-// Same measurements in iMessenger and in Chrome: frame times while the chat list
+// Same measurements in VN Mess and in Chrome: frame times while the chat list
 // and the messages scroll, and how long opening a chat takes. Opens read
 // chats only, types nothing.
 window.__imessengerBench = async () => {
@@ -31,7 +31,7 @@ window.__imessengerBench = async () => {
       if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) dir = -1; else if (el.scrollTop <= 0) dir = 1;
     }));
   };
-  const out = { engine: /Chrome\//.test(navigator.userAgent) ? 'Chrome ' + navigator.userAgent.match(/Chrome\/(\d+)/)[1] : 'WebKit (iMessenger)', size: `${innerWidth}x${innerHeight}@${devicePixelRatio}x` };
+  const out = { engine: /Chrome\//.test(navigator.userAgent) ? 'Chrome ' + navigator.userAgent.match(/Chrome\/(\d+)/)[1] : 'WebKit (VN Mess)', size: `${innerWidth}x${innerHeight}@${devicePixelRatio}x` };
   out.idle = stats(await framesFor(1500));
   const rows = [...document.querySelectorAll('[role="navigation"] [role="row"] a[role="link"][href*="/t/"]')].filter((a) => ![...a.querySelectorAll('span')].some((s) => parseInt(getComputedStyle(s).fontWeight) >= 600)).slice(0, 6);
   // Opening chats: from the click until its messages are drawn.

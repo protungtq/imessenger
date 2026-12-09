@@ -87,7 +87,7 @@ if (!composer()) return { case: CASE, error: 'no chat open', path: location.path
 
 // The checks -----------------------------------------------------------------
 // Who moves the keyboard while a check runs: script calls of focus() (where
-// from: iMessenger's own script shows as user-script) and where it lands.
+// from: VN Mess's own script shows as user-script) and where it lands.
 const moves = [];
 const t0 = performance.now();
 const nativeFocus = HTMLElement.prototype.focus;
@@ -98,7 +98,7 @@ HTMLElement.prototype.focus = function (...args) {
 };
 const onFocusIn = (event) => moves.push(`${Math.round(performance.now() - t0)} ms → ${what(event.target)}`);
 document.addEventListener('focusin', onFocusIn, true);
-// And changes of address, which open a chat as far as iMessenger is concerned.
+// And changes of address, which open a chat as far as VN Mess is concerned.
 const path = () => location.pathname.replace(/\d{4,}/g, 'N') + (location.search ? '?…' : '');
 const nativeHistory = {};
 for (const method of ['pushState', 'replaceState']) {

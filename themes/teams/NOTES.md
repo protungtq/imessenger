@@ -7,12 +7,12 @@ Fluent UI v9 tokens; not in git: it holds screenshots of real chats). `teams.src
 
 ## What maps to what
 
-| Teams | Messenger / iMessenger hook | How |
+| Teams | Messenger / VN Mess hook | How |
 |---|---|---|
 | Window #ebebeb / #0a0a0a | `html`, `body`, the nav's parent | `--tm-window` |
 | Title bar, 48px | `html[data-imessenger-chats]::before` (band, z-index 0), `--header-height: 48px` in the chats; the macOS drag strip made 48px with a hole for the search | the window buttons stay where macOS puts them |
-| Title-bar search box, centred | iMessenger's own `#imessenger-search-box` (`--imessenger-search-box: 1`), which focuses Messenger's field; that field stays in the list, folded until used (moving it with `position: fixed` looked right in snapshots but WebKit clipped it on screen) | 32px, 8px corners, 468px or less; "Search" over an English Facebook |
-| "…" (Settings and more) + avatar with presence, top right | `--imessenger-window-buttons: settings -53 8 32, account -12 8 32` (new inject.js hook), pictures in `body::before` | open iMessenger's Settings / account menu; hover = Teams' 70% white pill |
+| Title-bar search box, centred | VN Mess's own `#imessenger-search-box` (`--imessenger-search-box: 1`), which focuses Messenger's field; that field stays in the list, folded until used (moving it with `position: fixed` looked right in snapshots but WebKit clipped it on screen) | 32px, 8px corners, 468px or less; "Search" over an English Facebook |
+| "…" (Settings and more) + avatar with presence, top right | `--imessenger-window-buttons: settings -53 8 32, account -12 8 32` (new inject.js hook), pictures in `body::before` | open VN Mess's Settings / account menu; hover = Teams' 70% white pill |
 | App bar, 68px: Teams' logo on top (the window buttons hold its title-bar row), Chat selected (gradient filled icon), Meet, People, Communities, Calendar, Activity | `[data-imessenger-list]` `padding-left: 68px`, `::before` (colour, hover cell), `::after` (one masked layer); `--imessenger-buttons` for hover | outline icons in #242424 (Teams' colorNeutralForeground1, measured), Copilot as Teams' colour picture (assets/copilot.png, rendered from Teams' own image, 48px); hovered: white slot, filled icon in the gradient, Teams' white tooltip with the app's name (`data-imessenger-hover`); they do nothing |
 | Sidebar toggle (title bar) | `sidebar` in `--imessenger-window-buttons`, `body::after` | folds the app bar away as Teams does (`data-imessenger-sidebar-collapsed`): no rail, logo, icons, badge or tooltips; the chat list starts at the window's edge |
 | Unread badge on Chat | `html[data-imessenger-unread]::after` | red counter at the icon's corner |
@@ -28,7 +28,7 @@ Fluent UI v9 tokens; not in git: it holds screenshots of real chats). `teams.src
 | Seen | the reader's 14px picture (structural) | Teams' brand eye |
 | Composer | `composer`, `emoji`, `attach`, `more-actions`, like/`send` | 1px #e0e0e0 box, 6px corners, 2px brand line while focused; emoji, attach, +, │, send |
 | Quote card in the box (replying, link preview) | `composer-bar` + `composer` as one bordered box; the bar's content as Teams' card | #fafafa, 1px #f0f0f0, 4px corners, shadow2, 3px #c7c7c7 bar, 12px grey name line, 14px dark text, 20px X; dark #242424 / #3d3d3d / #757575 (bar UNMEASURED) |
-| Hover actions card | Messenger's react / reply / more (by icon) + iMessenger's quick reactions (`--imessenger-quick-reactions`) | above the message (theirs from its start, yours ending at its end), white, 8px corners, shadow16: 👍 ❤️ 😆 😮, add-reaction, divider, reply, more |
+| Hover actions card | Messenger's react / reply / more (by icon) + VN Mess's quick reactions (`--imessenger-quick-reactions`) | above the message (theirs from its start, yours ending at its end), white, 8px corners, shadow16: 👍 ❤️ 😆 😮, add-reaction, divider, reply, more |
 | Tooltips | `[role="tooltip"]` | white card (dark in dark), 12px text, 4px corners, drop shadow; not inverted |
 | Menus | `[role="menu"]` (not reactions) | 4px corners, shadow16, 32px items #424242, grey hover, no arrow |
 | Focus ring | `--focus-ring-*` | Fluent's 2px black (white in dark) |
@@ -42,7 +42,7 @@ Fluent UI v9 tokens; not in git: it holds screenshots of real chats). `teams.src
 - Words ("Chat", "Search", "Type a message") only over an English Facebook; other languages keep Messenger's own.
 - The Chat / Files / Photos tabs: left out (the "Chat" label would be English-only and do nothing).
 - Typing indicator (Teams' animated balls): no mark and can't be triggered without typing; it keeps Messenger's dots in the bubble colours.
-- Teams' account card at the avatar: iMessenger's native menu opens instead.
+- Teams' account card at the avatar: VN Mess's native menu opens instead.
 - Calls keep Facebook's look (call windows get no theme).
 
 ## Known differences from Teams
@@ -64,7 +64,7 @@ Fluent UI v9 tokens; not in git: it holds screenshots of real chats). `teams.src
 - `data-imessenger-hover` / `data-imessenger-window-hover`: the lit theme button's name (round 5), for Teams' app-bar tooltips.
 - `sidebar` window button + `data-imessenger-sidebar-collapsed` (round 6; was `list`, folding the chat list), and `data-imessenger-reacted` after a quick reaction (the lead, round 4); tested with a 👍 on one of your own messages, then taken back.
 - `--imessenger-quick-reactions` (round 3): emoji buttons in a message's hover actions that pick that emoji in Messenger's picker; tested end to end once (a 👍 on one of your own messages, then taken back).
-- `--imessenger-search-box` (the lead, round 3): iMessenger's own search box, which the theme puts in the band.
+- `--imessenger-search-box` (the lead, round 3): VN Mess's own search box, which the theme puts in the band.
 - `--imessenger-window-buttons` (round 2): theme buttons anywhere in the window, like
   `--imessenger-buttons` but on `:root` and in window px; in the skill's hooks.md.
 - Messenger's own thumbs-up is marked `like` (1537252), so no workaround here.

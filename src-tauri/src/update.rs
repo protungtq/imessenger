@@ -1,5 +1,5 @@
 //! New versions come from the GitHub releases (see plugins.updater in
-//! tauri.conf.json); the release workflow signs them, and iMessenger installs only
+//! tauri.conf.json); the release workflow signs them, and VN Mess installs only
 //! what carries that signature.
 
 use std::{sync::Mutex, time::Duration};
@@ -11,7 +11,7 @@ use tauri_plugin_updater::{Update, UpdaterExt};
 
 use crate::i18n::{self, pick, Lang};
 
-/// iMessenger often runs for days from the tray, so it looks again now and then.
+/// VN Mess often runs for days from the tray, so it looks again now and then.
 const CHECK_EVERY: Duration = Duration::from_secs(12 * 60 * 60);
 
 /// A version the user chose to install later, so it isn't offered again
@@ -64,8 +64,8 @@ async fn check<R: Runtime>(app: &AppHandle<R>, asked: bool) {
             let version = app.package_info().version.to_string();
             app.dialog()
                 .message(match lang {
-                    Lang::En => format!("iMessenger {version} is the newest version."),
-                    Lang::Vi => format!("iMessenger {version} là phiên bản mới nhất."),
+                    Lang::En => format!("VN Mess {version} is the newest version."),
+                    Lang::Vi => format!("VN Mess {version} là phiên bản mới nhất."),
                 })
                 .title(pick(lang, "You're up to date", "Bạn đang dùng bản mới nhất"))
                 .show(|_| {});
@@ -73,8 +73,8 @@ async fn check<R: Runtime>(app: &AppHandle<R>, asked: bool) {
         Err(err) if asked => {
             app.dialog()
                 .message(match lang {
-                    Lang::En => format!("iMessenger couldn't check for updates.\n\n{err}"),
-                    Lang::Vi => format!("iMessenger không kiểm tra được bản cập nhật.\n\n{err}"),
+                    Lang::En => format!("VN Mess couldn't check for updates.\n\n{err}"),
+                    Lang::Vi => format!("VN Mess không kiểm tra được bản cập nhật.\n\n{err}"),
                 })
                 .title(pick(lang, "Check for Updates", "Kiểm tra cập nhật"))
                 .kind(MessageDialogKind::Warning)
@@ -100,8 +100,8 @@ fn offer<R: Runtime>(app: &AppHandle<R>, update: Update) {
     let lang = i18n::current(app);
     let current = app.package_info().version.to_string();
     let available = match lang {
-        Lang::En => format!("iMessenger {} is available. You have {current}.", update.version),
-        Lang::Vi => format!("Đã có iMessenger {}. Bạn đang dùng bản {current}.", update.version),
+        Lang::En => format!("VN Mess {} is available. You have {current}.", update.version),
+        Lang::Vi => format!("Đã có VN Mess {}. Bạn đang dùng bản {current}.", update.version),
     };
     let notes = update.body.as_deref().and_then(|notes| notes_in(notes, lang));
     let mut message = match notes {
@@ -111,14 +111,14 @@ fn offer<R: Runtime>(app: &AppHandle<R>, update: Update) {
     if PORTABLE {
         message.push_str(pick(
             lang,
-            "\n\nThis iMessenger runs without installing: download the new one and use it in place of this file.",
-            "\n\nBản iMessenger này chạy không cần cài: tải bản mới về rồi dùng thay cho file này.",
+            "\n\nThis VN Mess runs without installing: download the new one and use it in place of this file.",
+            "\n\nBản VN Mess này chạy không cần cài: tải bản mới về rồi dùng thay cho file này.",
         ));
     }
     let handle = app.clone();
     app.dialog()
         .message(message)
-        .title(pick(lang, "A new version of iMessenger is available", "Đã có phiên bản iMessenger mới"))
+        .title(pick(lang, "A new version of VN Mess is available", "Đã có phiên bản VN Mess mới"))
         .buttons(MessageDialogButtons::OkCancelCustom(
             if PORTABLE {
                 pick(lang, "Download", "Tải về")
@@ -144,8 +144,8 @@ fn offer<R: Runtime>(app: &AppHandle<R>, update: Update) {
                         handle
                             .dialog()
                             .message(match lang {
-                                Lang::En => format!("iMessenger couldn't install the update.\n\n{err}"),
-                                Lang::Vi => format!("iMessenger không cài được bản cập nhật.\n\n{err}"),
+                                Lang::En => format!("VN Mess couldn't install the update.\n\n{err}"),
+                                Lang::Vi => format!("VN Mess không cài được bản cập nhật.\n\n{err}"),
                             })
                             .title(pick(lang, "Update failed", "Cập nhật không thành công"))
                             .kind(MessageDialogKind::Error)
@@ -157,7 +157,7 @@ fn offer<R: Runtime>(app: &AppHandle<R>, update: Update) {
 }
 
 /// The release notes in `lang`: they may hold the English, then a line
-/// "---", then the Vietnamese (older iMessenger versions show both).
+/// "---", then the Vietnamese (older VN Mess versions show both).
 fn notes_in(notes: &str, lang: Lang) -> Option<&str> {
     let mut parts = notes.splitn(2, "\n---\n");
     let english = parts.next().unwrap_or_default();

@@ -4,9 +4,9 @@
   let lastPageNotification = 0;
   let raisingFallback = false;
   // Messenger may raise the same message twice; browsers show one notification
-  // per tag (Messenger uses the message id), so iMessenger does too.
+  // per tag (Messenger uses the message id), so VN Mess does too.
   const shownTags = new Set();
-  // The few notifications iMessenger writes itself are in iMessenger's language
+  // The few notifications VN Mess writes itself are in VN Mess's language
   // (settings.lang), not Facebook's: English, or Vietnamese.
   let language = settings.lang;
   const say = (en, vi) => (language === 'vi' ? vi : en);
@@ -14,14 +14,14 @@
   const invoke = (command, args) =>
     window.__TAURI_INTERNALS__
       ? window.__TAURI_INTERNALS__.invoke(command, args)
-      : Promise.reject(new Error('iMessenger bridge unavailable'));
+      : Promise.reject(new Error('VN Mess bridge unavailable'));
 
   // Sender and chat of a message notification, by message id (Messenger's
   // tag), read as MWDesktopNotifications does (see MODULE_PATCHES).
   const messageDetails = new Map();
   // The chat and time of each message Messenger is about to notify about, by
   // message id; and, per chat, the newest message it did notify about, which
-  // iMessenger's own notification (notifyNewestChat) then leaves alone.
+  // VN Mess's own notification (notifyNewestChat) then leaves alone.
   const pageMessages = new Map();
   const pageNotifiedUpTo = new Map();
   // A message sent over LATE_MS ago, or in a chat read past it (on another
@@ -76,7 +76,7 @@
   };
   const within = (promise, ms) => Promise.race([promise, new Promise((resolve) => setTimeout(() => resolve(null), ms))]);
   // Whether a notification rings, on Windows. Messenger asks for no silence,
-  // so in a browser its notifications ring with Windows' sound; iMessenger's were
+  // so in a browser its notifications ring with Windows' sound; VN Mess's were
   // silent, and with Messenger's own sound not playing either, new messages
   // made no sound at all (#36). Messenger also plays its sound for a new
   // message (at most three times a chat), around when it notifies: before,
@@ -125,13 +125,13 @@
     });
   };
 
-  class iMessengerNotification extends EventTarget {
+  class VNMessNotification extends EventTarget {
     static get permission() {
       return 'granted';
     }
 
     // tauri-plugin-notification's page script sets it once it has asked
-    // iMessenger (is_permission_granted), after this class took its place; in
+    // VN Mess (is_permission_granted), after this class took its place; in
     // strict code a property with no setter would throw.
     static set permission(_) {}
 
@@ -181,12 +181,12 @@
     }
   }
 
-  window.Notification = iMessengerNotification;
+  window.Notification = VNMessNotification;
 
   // Some code paths notify through a service worker registration instead.
   if (window.ServiceWorkerRegistration) {
     ServiceWorkerRegistration.prototype.showNotification = function (title, options) {
-      new iMessengerNotification(title, options);
+      new VNMessNotification(title, options);
       return Promise.resolve();
     };
   }
@@ -207,7 +207,7 @@
   }
 
   // facebook.com only notifies through Web Push, which embedded WebKit lacks,
-  // so new messages never reach the shim above. iMessenger calls this instead when
+  // so new messages never reach the shim above. VN Mess calls this instead when
   // the unread count in the title goes up while the window is in the
   // background, and it notifies about the newest chat in the list.
   // A chat row reads "<name> <preview> · <age>" on screen. It also carries
@@ -298,7 +298,7 @@
       lastActivity <= (pageNotifiedUpTo.get(thread) ?? -1)
     );
   };
-  // What iMessenger's own notification last said about each chat, and the chat's
+  // What VN Mess's own notification last said about each chat, and the chat's
   // last activity then: when the count rose twice in a row, or rose again
   // later for another reason (a computer back from sleep), the same message
   // came up two or more times (#22). Messenger's copy keeps no id for a
@@ -328,7 +328,7 @@
     // all at once; Messenger notifies about neither.
     // With no unread chat, the newest chat is tried only when Messenger's copy
     // couldn't be read. When it could, the chats were read or muted while
-    // iMessenger waited, and the newest one may be a muted group.
+    // VN Mess waited, and the newest one may be a muted group.
     let link;
     let record = null;
     for (const row of unread.length || unread.fromMessenger ? unread : links.slice(0, 1)) {
@@ -349,7 +349,7 @@
     if (fallbackShown.size > 100) fallbackShown.delete(fallbackShown.keys().next().value);
     raisingFallback = true;
     try {
-      const notification = new iMessengerNotification(chat.name || 'Messenger', {
+      const notification = new VNMessNotification(chat.name || 'Messenger', {
         body: chat.preview || say('New message', 'Tin nhắn mới'),
         icon: link.querySelector('img')?.currentSrc,
       });

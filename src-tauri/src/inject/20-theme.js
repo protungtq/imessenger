@@ -1,4 +1,4 @@
-  // The theme picked in Settings: CSS iMessenger has checked (see themes.rs), kept
+  // The theme picked in Settings: CSS VN Mess has checked (see themes.rs), kept
   // last in the page so it wins over Facebook's. A light theme ("mode: light")
   // also gets Facebook's light colours in dark mode, copied from Facebook's
   // own stylesheets.
@@ -59,7 +59,7 @@
   // this sets the font on the elements themselves, as the themes do, and
   // :root gives it more weight than a theme's font. Then the system's font,
   // for the letters the font lacks, and the emoji fonts. A font added from a
-  // file comes with its faces (data: URLs, from iMessenger).
+  // file comes with its faces (data: URLs, from VN Mess).
   const FONT = 'imessenger-font';
   const cssName = (name) => String(name ?? '').trim().replace(/^["']|["']$/g, '').replace(/["\\\n]/g, '');
   const fontCss = (font, faces) => {
@@ -101,7 +101,7 @@
   };
   applyFont(settings.font, settings.fontFaces);
 
-  // Called by iMessenger after every page load and when its settings change.
+  // Called by VN Mess after every page load and when its settings change.
   window.__imessengerApplySettings = (next) => {
     privacy.blockTyping = Boolean(next.blockTyping);
     language = next.lang;
@@ -110,5 +110,8 @@
     setSpellCheck(next.spellCheck !== false);
     if (next.theme?.css !== theme?.css || Boolean(next.theme?.light) !== Boolean(theme?.light)) applyTheme(next.theme);
     applyFont(next.font, next.fontFaces);
+    try {
+      applyPinnedSettings();
+    } catch {}
   };
 })();

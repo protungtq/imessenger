@@ -1,4 +1,4 @@
-// Checks how chats look in the running app, across kinds of chat, iMessenger's
+// Checks how chats look in the running app, across kinds of chat, VN Mess's
 // looks and light/dark, and takes a picture of each. Run it with
 // tests/app/chat-check.sh, which fills in OUT and THEMES and reads the result.
 // It is a probe (IMESSENGER_PROBE, debug builds): the body of an async function.
@@ -100,7 +100,7 @@ const setLook = (css) => {
   }
   style.textContent = css;
 };
-// Light and dark: Messenger's own setting (the one iMessenger's Settings change),
+// Light and dark: Messenger's own setting (the one VN Mess's Settings change),
 // so the whole page, inline colours included, follows; changing classes alone
 // left it half light, half dark. It is Facebook's setting, so it is changed
 // once per mode and put back as it was at the end.
@@ -286,7 +286,7 @@ const checkToast = async () => {
   let text = '';
   // Facebook can hold a toast back (one already showing, a busy page): again.
   for (let attempt = 0; attempt < 3 && !node; attempt++) {
-    text = `iMessenger check toast ${Date.now() % 100000}`;
+    text = `VN Mess check toast ${Date.now() % 100000}`;
     pushToast({ message: text }, 4000);
     for (let i = 0; i < 30 && !node; i++) {
       await sleep(150);

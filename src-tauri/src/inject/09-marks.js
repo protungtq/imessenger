@@ -1,6 +1,6 @@
   // Marks for themes that don't depend on the language. Facebook translates
   // its aria-labels (a Vietnamese Facebook says "Tìm kiếm", not "Search"), so
-  // a theme that only matched them worked in English. iMessenger marks the parts
+  // a theme that only matched them worked in English. VN Mess marks the parts
   // themes style with data-imessenger-ui, found by where they are and by their
   // icons: composer (the message box) and in it voice-clip, attach, sticker,
   // gif, more-actions (any other button there), emoji, like and send;
@@ -13,6 +13,9 @@
   // details); details; list-menu (⋯ above the chat list); reactions (the
   // reaction picker) and in it more-emojis.
   const UI = 'data-imessenger-ui';
+  // Facebook's 16x16 filled-circle icons (cross, plus, pause) share the same
+  // outer circle path, so match into the inner X subpath for record-cancel.
+  const RECORD_CANCEL = 'M8 .5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zm2.78 4.72';
   // The start of the path each icon begins with.
   const COMPOSER_ICONS = [
     ['M102 926.75 102 929', 'voice-clip'],
@@ -21,7 +24,7 @@
     ['M8.305 1h-.61c-1.368', 'sticker'],
     ['M7.695 1h.61c1.367', 'gif'],
     // While recording a voice clip: cancel, and send (stop has no path).
-    ['M8 .5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z', 'record-cancel'],
+    [RECORD_CANCEL, 'record-cancel'],
     ['M16.6915026,12.4744748', 'send'],
     // The replay of a recorded clip (the pause icon appears once it plays).
     ['M10 25.5v-15a1.5 1.5 0 012.17-1.34l15 7.5a1.5', 'record-play'],
@@ -56,7 +59,7 @@
     const pathOf = (button) => button.querySelector('svg path')?.getAttribute('d') ?? '';
     // Recording a voice clip, or replaying it: the cancel button is there, and
     // so is a play button that becomes pause (its icon is not listed).
-    const recording = buttons.some((button) => pathOf(button).startsWith('M8 .5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z'));
+    const recording = buttons.some((button) => pathOf(button).startsWith(RECORD_CANCEL));
     for (const button of buttons) {
       const path = pathOf(button);
       const icon = COMPOSER_ICONS.find(([start]) => path.startsWith(start))?.[1];

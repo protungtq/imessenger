@@ -20,11 +20,11 @@
   const LATE_MS = 2 * 60 * 1000;
 
   // The rest of Messenger's Preferences (⋯ → Preferences) belong to the
-  // account as well. iMessenger's Settings show them: the page reads them here
+  // account as well. VN Mess's Settings show them: the page reads them here
   // and reports them when they may have changed, and changes them the way
   // that dialog does (__imessengerSetMessengerPref).
   // Some of the modules involved come only with the code of that dialog, which
-  // Messenger loads when it first opens; iMessenger loads it the same way.
+  // Messenger loads when it first opens; VN Mess loads it the same way.
   const loadPreferences = async () => {
     await loadModules(['MWInboxSettingsDialog.entrypoint']);
     await window.require('MWInboxSettingsDialog.entrypoint').root.load();
@@ -68,7 +68,7 @@
   // the system (Facebook then marks only parts of the page). Themes key their
   // dark colours on it: html[data-imessenger-dark].
   // Facebook's own mark on <html>, when it has one, is what the page shows:
-  // it comes first, since the setting is read later (until then iMessenger has
+  // it comes first, since the setting is read later (until then VN Mess has
   // only the one it saved, which the account may have changed since), and
   // the theme drew light colours over a page gone dark.
   const systemDark = matchMedia('(prefers-color-scheme: dark)');
@@ -112,8 +112,8 @@
   if (!window.opener) {
     window.addEventListener('load', () => {
       setTimeout(reportOnceRead, 2000);
-      // A new dark mode setting (from iMessenger's Settings, Messenger's own
-      // Preferences or the phone) recolours iMessenger's windows at once.
+      // A new dark mode setting (from VN Mess's Settings, Messenger's own
+      // Preferences or the phone) recolours VN Mess's windows at once.
       loadModules(['CometDarkMode'])
         .then(() => window.require('CometDarkMode').onDarkModeChange(() => reportMessengerPrefs()))
         .catch(() => {});
@@ -125,7 +125,7 @@
     const until = messengerPrefs?.muteUntil ?? 0;
     return until < 0 || until * 1000 > Date.now();
   };
-  // Messenger still plays its message sound during Do Not Disturb; iMessenger
+  // Messenger still plays its message sound during Do Not Disturb; VN Mess
   // keeps it quiet. Its sounds are <audio> files played by SoundPlayer (see
   // soundPlayerCalls); call audio is a stream, and ringing loops, so calls
   // still ring.
@@ -133,7 +133,7 @@
   // And WebKit offers any media element that has played as the system's Now
   // Playing (Control Center, the media keys): "(3) Messenger | Facebook" with
   // a play button, which stayed there after every message sound (#22). The
-  // sounds are short files, so iMessenger plays them through Web Audio instead,
+  // sounds are short files, so VN Mess plays them through Web Audio instead,
   // which isn't offered; if that fails, the element plays as before. A pause
   // (SoundPlayer's pause and stop) stops what it started, even a sound still
   // loading.
@@ -229,7 +229,7 @@
     // What Messenger's push notifications on this computer check.
     writer.updateMute(currentUserId(), ms === 0 ? 0 : I64.to_float(until));
   };
-  // Called by iMessenger's Settings.
+  // Called by VN Mess's Settings.
   window.__imessengerSetMessengerPref = async (name, value) => {
     try {
       if (name === 'soundsOn') {
@@ -248,13 +248,13 @@
         await muteFor(Number(value));
       }
     } catch (error) {
-      console.warn('[iMessenger] could not change', name, error);
+      console.warn('[VN Mess] could not change', name, error);
     }
     reportedPrefs = '';
     setTimeout(reportMessengerPrefs, 1000);
   };
   // Opens Messenger's own Preferences, or its Active Status page, for what
-  // iMessenger's Settings leave to it (Active Status keeps lists of people).
+  // VN Mess's Settings leave to it (Active Status keeps lists of people).
   window.__imessengerOpenMessengerPreferences = async (section) => {
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     const find = async (test) => {

@@ -1,5 +1,5 @@
-  // iMessenger's loading screen in place of Facebook's, in Messenger's colours
-  // (set by iMessenger before this script), until the chat list is up. Login and
+  // VN Mess's loading screen in place of Facebook's, in Messenger's colours
+  // (set by VN Mess before this script), until the chat list is up. Login and
   // other pages show at once.
   if (!window.opener && window.__imessengerSplashLogo && /^\/messages(\/|$)/.test(location.pathname)) {
     const dark = window.__imessengerDark ?? matchMedia('(prefers-color-scheme: dark)').matches;
@@ -46,7 +46,7 @@
     `;
     const splash = document.createElement('div');
     splash.id = 'imessenger-splash';
-    splash.innerHTML = `<img alt="" src="${window.__imessengerSplashLogo}"><span>iMessenger</span><i></i>`;
+    splash.innerHTML = `<img alt="" src="${window.__imessengerSplashLogo}"><span>VN Mess</span><i></i>`;
     withRoot((root) => root.append(splashStyle, splash));
     const shownAt = Date.now();
     const waitForChats = setInterval(() => {

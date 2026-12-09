@@ -2,9 +2,9 @@
 # Random sequences of what a person does in the real app (macOS, debug
 # build), checking after each step what must always hold: the keyboard goes
 # where it is put, the message box keeps its width, Escape closes the
-# viewer, text can be selected, iMessenger's script throws no error, a sent
+# viewer, text can be selected, VN Mess's script throws no error, a sent
 # message shows. The idea of property-based UI testing (Bombadil), on WebKit
-# with iMessenger's own probe and real clicks and keys. See tests/app/fuzz-check.js
+# with VN Mess's own probe and real clicks and keys. See tests/app/fuzz-check.js
 # for what it does and never does.
 #
 #   tests/app/fuzz-check.sh [seed] [steps, default 40] [runs, default 1] [looks]
@@ -22,7 +22,7 @@
 # Without the file it sends nothing anywhere.
 #
 # Needs a debug build (npx tauri build --debug --bundles app). It quits the
-# iMessenger that is running and opens the installed one again at the end.
+# VN Mess that is running and opens the installed one again at the end.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 SEED="${1:-}"
@@ -31,11 +31,11 @@ RUNS="${3:-1}"
 LOOKS=(${4:-messenger zalo whatsapp teams})
 CONFIG="${IMESSENGER_FUZZ_CONFIG:-$HOME/.config/imessenger/fuzz.json}"
 OUT="${FUZZ_OUT:-$(mktemp -d "${TMPDIR:-/tmp}/imessenger-fuzz.XXXXXX")}"
-APP=src-tauri/target/debug/bundle/macos/iMessenger.app
+APP=src-tauri/target/debug/bundle/macos/VN Mess.app
 [ -d "$APP" ] || { echo "No debug build at $APP: npx tauri build --debug --bundles app"; exit 1; }
 mkdir -p "$OUT"
 [ -f "$CONFIG" ] || echo "No $CONFIG: nothing will be sent."
-trap 'pkill -f "debug/bundle/macos/iMessenger.app/Contents/MacOS/imessenger"; sleep 1; [ -d /Applications/iMessenger.app ] && open -g -a /Applications/iMessenger.app' EXIT
+trap 'pkill -f "debug/bundle/macos/VN Mess.app/Contents/MacOS/imessenger"; sleep 1; [ -d /Applications/VN Mess.app ] && open -g -a /Applications/VN Mess.app' EXIT
 
 FAILED=0
 for run in $(seq 1 "$RUNS"); do
@@ -53,7 +53,7 @@ for k, v in {'__SEED__': seed, '__STEPS__': steps, '__CONFIG__': json.dumps(cfg)
     probe = probe.replace(k, v)
 open(f'{out}/probe.js', 'w').write(probe)
 PY
-  pkill -f "iMessenger.app/Contents/MacOS/imessenger"
+  pkill -f "VN Mess.app/Contents/MacOS/imessenger"
   sleep 2
   open -g --env IMESSENGER_PROBE="$DIR/probe.js" --env IMESSENGER_PROBE_DELAY=15 --env IMESSENGER_PROBE_WAIT=900 --env IMESSENGER_PROBE_NO_FOCUS=1 --stderr "$DIR/app.log" "$APP"
   for _ in $(seq 1 900); do grep -q '^\[probe\] [^a]' "$DIR/app.log" 2> /dev/null && break; sleep 1; done

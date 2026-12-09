@@ -1,4 +1,4 @@
-// iMessenger: keeps the window on Messenger chats, hides Facebook's top bar there,
+// VN Mess: keeps the window on Messenger chats, hides Facebook's top bar there,
 // and hands web notifications to the OS notification center.
 // Runs at document start, before the page's scripts.
 (() => {
@@ -11,7 +11,7 @@
   // the page loaded never stopped. After a reload at a chat, the one that
   // puts the cursor in the message box (06-routes) went on doing so every
   // 50 ms, so no other field could be typed in and no text selected until
-  // iMessenger was quit (#51).
+  // VN Mess was quit (#51).
   const setTimeout = window.setTimeout.bind(window);
   const clearTimeout = window.clearTimeout.bind(window);
   const setInterval = window.setInterval.bind(window);
@@ -32,6 +32,7 @@
   // probes (window.__imessengerListenerLog). A wheel listener that isn't passive
   // makes WebKit hold the first event of every scroll gesture until the page
   // has run it.
+  let note = () => {};
   if (window.__imessengerDebug) {
     const listenerLog = (window.__imessengerListenerLog = []);
     const WATCHED = new Set(['wheel', 'mousewheel', 'touchstart', 'touchmove', 'scroll']);
@@ -71,7 +72,7 @@
         return '[object]';
       }
     };
-    const note = (kind, parts) => {
+    note = (kind, parts) => {
       if (errors.length >= 200) return;
       const text = parts
         .map(show)

@@ -1,10 +1,10 @@
   // A theme can draw buttons on the chat list (the Zalo look's bar down its
   // left side) and list them in --imessenger-buttons on the list: "name left top
   // size" each, comma-separated, a negative top counting from the bottom.
-  // iMessenger lights the one under the pointer (--imessenger-hover-left/-top and
+  // VN Mess lights the one under the pointer (--imessenger-hover-left/-top and
   // data-imessenger-hover="<name>" on the list, for a theme's label) and runs
   // those it knows: "account" opens the account menu, as the account button
-  // does, and "settings" opens iMessenger's Settings.
+  // does, and "settings" opens VN Mess's Settings.
   const themeButtonAt = (list, x, y) => {
     const box = list.getBoundingClientRect();
     for (const spec of getComputedStyle(list).getPropertyValue('--imessenger-buttons').split(',')) {
@@ -53,7 +53,7 @@
   // look's "…" and picture at the right of its title bar): --imessenger-window-
   // buttons on :root, "name left top size" in px from the window's top left,
   // a negative left counting from the right edge and a negative top from the
-  // bottom (left = width + left - size). iMessenger lights the one under the
+  // bottom (left = width + left - size). VN Mess lights the one under the
   // pointer (--imessenger-window-hover-left/-top and data-imessenger-window-hover on
   // :root) and runs "account" and "settings" as above; the account menu
   // opens under the button, kept inside the window (about 200px wide).
@@ -151,7 +151,7 @@
 
   // A theme can put quick reactions in a message's hover actions (the Teams
   // look's emoji row): --imessenger-quick-reactions on :root, emoji as codepoints
-  // ("1f44d 2764 1f606 1f62e"). iMessenger adds them first in the hovered
+  // ("1f44d 2764 1f606 1f62e"). VN Mess adds them first in the hovered
   // message's actions, in a .imessenger-quick-reactions group of buttons
   // (.imessenger-quick-reaction, data-emoji) holding Messenger's own picture of
   // the emoji, so themes that swap Messenger's emoji swap these too. A click
@@ -244,7 +244,7 @@
     if (choice) choice.click();
     else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
   };
-  // The buttons iMessenger adds (the search box, quick reactions) take Enter and
+  // The buttons VN Mess adds (the search box, quick reactions) take Enter and
   // Space as buttons do.
   document.addEventListener(
     'keydown',

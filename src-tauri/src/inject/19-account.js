@@ -1,7 +1,7 @@
   // The old desktop app showed whose account it was on: a profile picture
   // above the chats, opening a menu with Log Out. Facebook keeps both in its
-  // top bar, which iMessenger hides in the chats, so the picture goes before
-  // "Chats" and opens iMessenger's native account menu (show_account_menu).
+  // top bar, which VN Mess hides in the chats, so the picture goes before
+  // "Chats" and opens VN Mess's native account menu (show_account_menu).
   const ACCOUNT = 'imessenger-account';
   const accountStyle = document.createElement('style');
   accountStyle.textContent = `

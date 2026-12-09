@@ -1,4 +1,4 @@
-// Live check, wake: what iMessenger does when the computer comes back from sleep
+// Live check, wake: what VN Mess does when the computer comes back from sleep
 // (19-recover.js), with the clock jump a sleep leaves made up by the probe
 // (window.__imessengerCheckAwake, debug builds). Run by live-check.sh, which reads
 // what it returns and what happens after (the page's recover: lines).

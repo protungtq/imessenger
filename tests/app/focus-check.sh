@@ -9,20 +9,20 @@
 #   tests/app/focus-check.sh [fresh] [reload] [chats] [network]   (all by default)
 #
 #   fresh    just after opening a chat
-#   reload   after the page reloads at that chat (iMessenger's own reload after
+#   reload   after the page reloads at that chat (VN Mess's own reload after
 #            sleep or a dead network, Ctrl+R)
 #   chats    after opening a few chats in a row
 #   network  after the network dies for a minute and comes back (needs the
 #            build with the proxy: --features test-proxy; see live-check.sh)
 #
 # Needs a debug build (npx tauri build --debug --bundles app). It quits the
-# iMessenger that is running and opens the installed one again at the end. The
+# VN Mess that is running and opens the installed one again at the end. The
 # window stays behind what you work in (the events go to it all the same). It
 # types "zq" into fields and deletes it again; nothing is sent.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 OUT="${FOCUS_OUT:-$(mktemp -d "${TMPDIR:-/tmp}/imessenger-focus.XXXXXX")}"
-APP=src-tauri/target/debug/bundle/macos/iMessenger.app
+APP=src-tauri/target/debug/bundle/macos/VN Mess.app
 PORT=18080
 CONTROL=18081
 CASES="${*:-fresh reload chats network}"
@@ -32,10 +32,10 @@ echo "Focus checks: $CASES (logs in $OUT)"
 
 PROXY_PID=
 cleanup() {
-  pkill -f "debug/bundle/macos/iMessenger.app/Contents/MacOS/imessenger" 2> /dev/null
+  pkill -f "debug/bundle/macos/VN Mess.app/Contents/MacOS/imessenger" 2> /dev/null
   [ -n "$PROXY_PID" ] && kill "$PROXY_PID" 2> /dev/null
   sleep 1
-  [ -d /Applications/iMessenger.app ] && open -g -a /Applications/iMessenger.app
+  [ -d /Applications/VN Mess.app ] && open -g -a /Applications/VN Mess.app
 }
 trap cleanup EXIT
 proxy() { curl -s --max-time 5 "localhost:$CONTROL/$1" > /dev/null; }
@@ -45,7 +45,7 @@ for CASE in $CASES; do
   DIR="$OUT/$CASE"
   mkdir -p "$DIR"
   sed "s/__CASE__/\"$CASE\"/" tests/app/focus-check.js > "$DIR/probe.js"
-  pkill -f "iMessenger.app/Contents/MacOS/imessenger"
+  pkill -f "VN Mess.app/Contents/MacOS/imessenger"
   sleep 2
   ARGS=(--env IMESSENGER_PROBE="$DIR/probe.js" --env IMESSENGER_PROBE_DELAY=15 --env IMESSENGER_PROBE_WAIT=400 --env IMESSENGER_PROBE_NO_FOCUS=1)
   if [ "$CASE" = network ]; then
@@ -82,7 +82,7 @@ for failure in result['failures']:
 if result['failures']:
     print('  keyboard moves:'); [print('   ', m) for m in result['moves']]
     sys.exit(1)
-print(f'PASS {case}' + (f' (iMessenger reloaded {recovered}×)' if recovered else ''))
+print(f'PASS {case}' + (f' (VN Mess reloaded {recovered}×)' if recovered else ''))
 PY
   if [ -n "$PROXY_PID" ]; then kill "$PROXY_PID" 2> /dev/null; PROXY_PID=; fi
 done

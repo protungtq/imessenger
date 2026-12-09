@@ -7,7 +7,7 @@
   };
 
   // Replying from a notification, as in the old app. Messenger sends what is
-  // typed in a chat's message box (encrypted chats too), so iMessenger opens the
+  // typed in a chat's message box (encrypted chats too), so VN Mess opens the
   // chat, types the reply there and sends it, then goes back to the chat
   // that was open. The window stays as it was.
   const waitFor = async (check, ms) => {
@@ -106,14 +106,14 @@
     if (draftOut) strayDrafts.set(thread, draft);
     if (!sent) {
       // Say so, and keep the reply: clicking opens the chat.
-      const notice = new iMessengerNotification(say('Reply not sent', 'Chưa gửi được tin trả lời'), {
+      const notice = new VNMessNotification(say('Reply not sent', 'Chưa gửi được tin trả lời'), {
         body: draftOut ? `${text}\n\n${say('Your draft', 'Bản nháp của bạn')}: ${draft}` : text,
       });
       notice.onclick = () => openChat(id, thread);
       return false;
     }
     if (draftOut) {
-      const notice = new iMessengerNotification(say('Your draft is kept', 'Bản nháp của bạn vẫn còn'), { body: draft });
+      const notice = new VNMessNotification(say('Your draft is kept', 'Bản nháp của bạn vẫn còn'), { body: draft });
       notice.onclick = () => openChat(id, thread);
     }
     // Back to the chat that was open, unless another one has been opened since.
@@ -122,7 +122,7 @@
   };
 
   // As in the old app, reading a chat clears its notifications: opening it
-  // in iMessenger, or coming back to iMessenger while it is open.
+  // in VN Mess, or coming back to VN Mess while it is open.
   const clearOpenChatNotifications = () => {
     const thread = location.pathname.match(/^\/messages\/(?:e2ee\/)?t\/(\d+)/)?.[1];
     if (thread && document.hasFocus()) invoke('clear_notifications', { thread }).catch(() => {});

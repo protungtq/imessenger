@@ -1,15 +1,15 @@
-# iMessenger themes
+# VN Mess themes
 
-A theme changes how Messenger looks inside iMessenger. It is one CSS file: iMessenger puts it in the
+A theme changes how Messenger looks inside VN Mess. It is one CSS file: VN Mess puts it in the
 page, and you pick it in **Settings › Theme**. Messenger stays underneath, so everything
-keeps working. Zalo, WhatsApp and Teams come with iMessenger. You can add your own, and send
+keeps working. Zalo, WhatsApp and Teams come with VN Mess. You can add your own, and send
 one in for everybody.
 
 ## Use a theme file
 
-1. **Settings › Theme › Add…** and pick the `.css` file. iMessenger checks it, keeps a copy and
+1. **Settings › Theme › Add…** and pick the `.css` file. VN Mess checks it, keeps a copy and
    selects it. **Remove** takes the selected one away again.
-2. The copy lives in iMessenger's data folder, named after the file:
+2. The copy lives in VN Mess's data folder, named after the file:
 
    | System | Folder |
    |---|---|
@@ -18,17 +18,17 @@ one in for everybody.
    | Linux | `~/.local/share/asia.so1.imessenger/themes/` |
 
 3. To work on a theme, edit that copy (or build straight into it) and **Reload**
-   (Cmd+R on macOS, Ctrl+R on Windows and Linux). iMessenger reads the file again on every
-   page load. No build of iMessenger is needed.
+   (Cmd+R on macOS, Ctrl+R on Windows and Linux). VN Mess reads the file again on every
+   page load. No build of VN Mess is needed.
 
 A theme is CSS and nothing more: at most 2 MB, no `@import`, and no `url()` other than
 `data:` ones, so it can't load or send anything. Pictures, icons and fonts go inside the
-file as `data:` URLs. iMessenger refuses a file that breaks these rules.
+file as `data:` URLs. VN Mess refuses a file that breaks these rules.
 
 The file starts with a comment that names it:
 
 ```css
-/* iMessenger theme
+/* VN Mess theme
    name: My theme
    preview: #f3f6f6 #ffffff #eef3f2 #0f8b7d #ffffff
 */
@@ -36,7 +36,7 @@ The file starts with a comment that names it:
 
 `preview` is five colours for the theme's card in Settings: the bar at the left, the
 chat list, the chat, your messages, theirs. Add `mode: light` only if the theme has no
-dark colours: iMessenger then keeps Messenger light under it.
+dark colours: VN Mess then keeps Messenger light under it.
 
 ## Make one
 
@@ -50,9 +50,9 @@ has a skill for coding agents in
 Claude Code (or point another agent at that folder), say which app, and give it
 screenshots of that app, light and dark if you can. It works from the screenshots alone,
 or measures the real web app if you're logged in to it in Chrome. It writes the theme
-under `themes/<app>/` and tests it in iMessenger.
+under `themes/<app>/` and tests it in VN Mess.
 
-What a theme can reach (iMessenger's marks on the page, Messenger's colour variables, the
+What a theme can reach (VN Mess's marks on the page, Messenger's colour variables, the
 traps) is in [`hooks.md`](../.claude/skills/imessenger-theme/hooks.md).
 
 ## What's here
@@ -64,7 +64,7 @@ traps) is in [`hooks.md`](../.claude/skills/imessenger-theme/hooks.md).
 | `teams/` | the Teams theme's source, the same way, plus Fluent Emoji (`emoji/`) and `NOTES.md` (what maps to what, what can't) |
 | `tools/` | colour picking from screenshots, probes for the debug app, demo screenshots ([README](tools/README.md)) |
 
-The built themes that ship with iMessenger are in `src-tauri/themes/`. Rebuild one with
+The built themes that ship with VN Mess are in `src-tauri/themes/`. Rebuild one with
 `python3 themes/whatsapp/build.py` (or `teams/`): with no argument it writes
 `src-tauri/themes/<name>.css`, byte for byte the same when nothing changed. Give it a
 path to build somewhere else, such as your data folder above. Zalo's theme has no source
@@ -81,7 +81,7 @@ Fork the repo, make the theme, and open a pull request with:
   file in `src-tauri/themes/<app>.css`, under 2 MB;
 - the theme added to `BUILT_IN` in `src-tauri/src/themes.rs`, with `cargo test themes`
   (in `src-tauri/`) passing;
-- screenshots of the theme in iMessenger, light and dark, showing only demo content or your
+- screenshots of the theme in VN Mess, light and dark, showing only demo content or your
   own test chats: no one else's names, pictures or messages;
 - where its icons, pictures and fonts come from, and their licences.
 

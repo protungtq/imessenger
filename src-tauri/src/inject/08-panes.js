@@ -1,6 +1,6 @@
   // The panes can be resized, as in the old app: drag the edge between the
   // chat list and the chat, or between the chat and its details (the pane
-  // with Search), and double-click it to go back to Facebook's widths. iMessenger
+  // with Search), and double-click it to go back to Facebook's widths. VN Mess
   // keeps the widths in its settings (localStorage didn't last: it came back
   // empty after a restart).
   //

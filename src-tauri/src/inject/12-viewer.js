@@ -212,7 +212,9 @@
   document.addEventListener(
     'keydown',
     (event) => {
-      if (!viewerOpen || !zoom || event.key !== 'Escape' || event.isComposing) return;
+      if (!zoom || event.key !== 'Escape' || event.isComposing) return;
+      dropStaleZoom();
+      if (!zoom || !isViewerOpen()) return;
       event.preventDefault();
       event.stopPropagation();
       resetZoom(true);

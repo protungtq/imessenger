@@ -5,22 +5,27 @@
   // Calls in end-to-end encrypted chats need a frame transform. Facebook ships
   // one for WebKit (RTCRtpScriptTransform) but keeps it behind gatekeeper
   // 16078, and otherwise only accepts Chrome's createEncodedStreams, so every
-  // WebKit call button says "not supported on this browser". iMessenger answers
+  // WebKit call button says "not supported on this browser". VN Mess answers
   // that gatekeeper itself; its settings can turn this off.
   //
   // Notifications: Messenger raises full ones (sender, text, picture; clicking
   // opens the chat) only when it runs as an installed app on messenger.com and
-  // the page is hidden. iMessenger is such an app, and like the old desktop app it
+  // the page is hidden. VN Mess is such an app, and like the old desktop app it
   // counts as away whenever its window isn't the active one. Only that one
   // check changes (FACTORY_REWRITES); patching isMessengerPWA or VisibilityAPI
   // themselves changed far more of the page and made it sluggish.
-  // iMessenger passes its settings in before this script (window.__imessengerSettings);
+  // VN Mess passes its settings in before this script (window.__imessengerSettings);
   // a change to this one reloads the page and comes through localStorage.
   const settings = window.__imessengerSettings ?? {};
   let macCalls = settings.macCalls !== false;
   try {
     const changed = localStorage.getItem('imessenger.macCalls');
     if (changed !== null) macCalls = changed !== '0';
+  } catch {}
+  let showPinnedChats = Boolean(settings.showPinnedChats);
+  try {
+    const changed = localStorage.getItem('imessenger.showPinnedChats');
+    if (changed !== null) showPinnedChats = changed === '1';
   } catch {}
   const FORCED_GATES = macCalls ? { 16078: true } : {};
   // While above zero, a media element's play() is Messenger's own sound.
@@ -36,10 +41,10 @@
       return true;
     },
     // Facebook pops its own notifications (group posts, likes) over the page
-    // unless the route asks it not to; in iMessenger no route wants them. The
+    // unless the route asks it not to; in VN Mess no route wants them. The
     // notifications under the bell in Facebook's top bar stay.
     // Messenger's own sounds (a message, a sent one) are played by
-    // SoundPlayer.play, from <audio> elements it keeps in the page. iMessenger
+    // SoundPlayer.play, from <audio> elements it keeps in the page. VN Mess
     // plays those through Web Audio (see playSound), and only those: voice
     // messages and other audio stay media elements.
     SoundPlayer(exports) {
@@ -56,7 +61,7 @@
       return true;
     },
     // Messenger's error screens, "Couldn't load chats" among them, offer
-    // Reload; iMessenger reloads by itself (see recover, 19-recover).
+    // Reload; VN Mess reloads by itself (see recover, 19-recover).
     getMWErrorDefinition(exports) {
       const define = exports.default;
       if (typeof define !== 'function') return false;
@@ -80,7 +85,7 @@
     // Messenger's notification for a new message carries only a title, text
     // and one picture. The old desktop app showed the sender and, in a group,
     // the group with its picture, and kept each chat's notifications
-    // together; iMessenger reads those details the way this module does.
+    // together; VN Mess reads those details the way this module does.
     MWDesktopNotifications(exports) {
       const trigger = exports.triggerLocalNotification;
       if (typeof trigger !== 'function') return false;
@@ -101,7 +106,7 @@
       };
       return true;
     },
-    // Messenger's dark mode is React state at the root of the page. iMessenger's
+    // Messenger's dark mode is React state at the root of the page. VN Mess's
     // Settings change it with the setter Messenger's own Preferences use, read
     // from inside that provider, so the page switches at once.
     'makeCometDarkModeStateProvider.react'(exports) {
@@ -131,6 +136,11 @@
       [/\w+\("isMessengerPWA"\)\(\)&&\w+\("justknobx"\)\._\("1465"\)/, '!0'],
     ],
   };
+  const FACTORY_WRAPPERS = showPinnedChats
+    ? {
+        'MWThreadList.react': (factory) => (typeof wrapPinnedThreadListFactory === 'function' ? wrapPinnedThreadListFactory(factory) : factory),
+      }
+    : {};
   const rewrittenFactories = {};
   const rewriteFactory = (name, factory) => {
     let source = factory.toString();
@@ -163,6 +173,8 @@
           factory = function (...args) {
             return (rewrittenFactories[name] ?? originalFactory).apply(this, args);
           };
+        } else if (typeof factory === 'function' && Object.hasOwn(FACTORY_WRAPPERS, name)) {
+          factory = FACTORY_WRAPPERS[name](factory);
         } else if (typeof factory === 'function' && Object.hasOwn(MODULE_PATCHES, name)) {
           const patch = MODULE_PATCHES[name];
           const originalFactory = factory;
@@ -181,7 +193,7 @@
   });
 
   // WKWebView ignores window.close(), so the Close button of a call window did
-  // nothing. Navigate to a URL iMessenger watches for instead; it closes the window
+  // nothing. Navigate to a URL VN Mess watches for instead; it closes the window
   // (and ignores the request in the main window). See CLOSE_WINDOW_URL in webview.rs.
   window.close = () => {
     location.href = 'imessenger://close-window';

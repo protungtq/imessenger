@@ -1,5 +1,5 @@
 //! Themes change how Messenger looks: CSS that inject.js adds to the page,
-//! picked in Settings. Zalo, WhatsApp and Teams come with iMessenger; other themes
+//! picked in Settings. Zalo, WhatsApp and Teams come with VN Mess; other themes
 //! are .css files the user adds, kept in the app data folder. A theme is CSS
 //! and nothing more: no @import and no url() other than data: ones, so it
 //! can't load anything.
@@ -7,7 +7,7 @@
 //! A theme may start with a comment naming it and asking for light colours:
 //!
 //! ```css
-//! /* iMessenger theme
+//! /* VN Mess theme
 //!    name: Zalo
 //!    mode: light
 //!    preview: #005ae0 #ffffff #ebecf0 #e5f1ff #ffffff
@@ -126,7 +126,7 @@ pub async fn add_theme<R: Runtime>(app: AppHandle<R>) -> Result<Option<String>, 
 pub fn remove_theme<R: Runtime>(app: AppHandle<R>, id: String) -> Result<(), String> {
     let lang = i18n::current(&app);
     if BUILT_IN.iter().any(|(built_in, _)| *built_in == id) || !is_id(&id) {
-        return Err(pick(lang, "This theme comes with iMessenger.", "Theme này có sẵn trong iMessenger.").into());
+        return Err(pick(lang, "This theme comes with VN Mess.", "Theme này có sẵn trong VN Mess.").into());
     }
     let path = folder(&app).ok_or(no_folder(lang))?.join(format!("{id}.css"));
     fs::remove_file(&path).map_err(|err| match lang {
@@ -184,7 +184,7 @@ impl Problem {
                 "Theme chỉ được dùng hình nằm sẵn trong file (data: URL), không dùng link.",
             ),
             Problem::Import => pick(lang, "A theme can't load other files (@import).", "Theme không được tải file khác (@import)."),
-            Problem::NotATheme => pick(lang, "This file isn't a theme iMessenger can use.", "iMessenger không dùng được file này làm theme."),
+            Problem::NotATheme => pick(lang, "This file isn't a theme VN Mess can use.", "VN Mess không dùng được file này làm theme."),
         }
     }
 }
@@ -288,13 +288,13 @@ mod tests {
 
     #[test]
     fn reads_the_header() {
-        let css = "/* iMessenger theme\n   name: Zalo\n   mode: light\n*/\nbody {}";
+        let css = "/* VN Mess theme\n   name: Zalo\n   mode: light\n*/\nbody {}";
         assert_eq!(header(css, "name").as_deref(), Some("Zalo"));
         assert_eq!(header(css, "mode").as_deref(), Some("light"));
         assert_eq!(header("body {}", "name"), None);
-        let card = "/* iMessenger theme\n   preview: #005ae0 #fff #ebecf0 #e5f1ff #ffffff\n*/";
+        let card = "/* VN Mess theme\n   preview: #005ae0 #fff #ebecf0 #e5f1ff #ffffff\n*/";
         assert_eq!(preview(card).map(|colours| colours.len()), Some(5));
-        assert_eq!(preview("/* iMessenger theme\n   preview: red #fff #000 #111 #222\n*/"), None);
+        assert_eq!(preview("/* VN Mess theme\n   preview: red #fff #000 #111 #222\n*/"), None);
     }
 
     #[test]

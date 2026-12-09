@@ -33,7 +33,7 @@ function world() {
     w.path = `/messages/t/${chat}/`;
     w.current = box(chat);
     w.current.isConnected = true;
-    // Opening a chat puts the cursor in its message box (iMessenger does too).
+    // Opening a chat puts the cursor in its message box (VN Mess does too).
     w.focused = w.current;
   };
   w.open('X');
@@ -55,7 +55,7 @@ function world() {
         if (cmd === 'insertText') setTimeout(() => (target.textContent += value), 120);
       },
     },
-    iMessengerNotification: class { constructor(title, { body }) { w.notices.push(`${title}: ${body}`); } },
+    VNMessNotification: class { constructor(title, { body }) { w.notices.push(`${title}: ${body}`); } },
     say: (en) => en,
     KeyboardEvent: class { constructor(type, init) { Object.assign(this, init); } },
     window: {},

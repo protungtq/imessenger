@@ -1,7 +1,7 @@
 // Probe for tests/app/fuzz-check.sh: random sequences of what a person does
-// in iMessenger, with real clicks and keys (probe.rs), checking after each step
+// in VN Mess, with real clicks and keys (probe.rs), checking after each step
 // what must always hold. The idea of property-based UI testing (Bombadil),
-// on WebKit and with iMessenger's own probe.
+// on WebKit and with VN Mess's own probe.
 //
 // It runs on a real account, so it only does what nobody else sees and
 // changes nothing, except in the chats listed in a local file (never in the
@@ -17,7 +17,7 @@ const SEED = __SEED__;
 const STEPS = __STEPS__;
 const CONFIG = __CONFIG__;
 const OUT = __OUT__;
-// iMessenger's look for this run, put in the page as Settings would (not saved):
+// VN Mess's look for this run, put in the page as Settings would (not saved):
 // a theme's CSS, or null for Messenger's own.
 const LOOK = __LOOK__;
 const KEY = 'imessenger.fuzz';
@@ -55,9 +55,11 @@ const whitelisted = () => Boolean(CONFIG.sendTo?.[openThread()]);
 const viewerOpen = () => document.documentElement.hasAttribute('data-imessenger-media');
 const replying = () => Boolean(document.querySelector('[data-imessenger-ui="reply-text"]'));
 // Message text, not in a link (dragging a link drags it, it selects nothing).
+// A message that is a URL has its link inside the text, not around it.
+const LINK = 'a[href], [role="link"]';
 const messageTexts = () =>
   [...document.querySelectorAll('[role="main"] [role="log"] [data-message-id] [dir="auto"]')].filter((el) => {
-    if (el.closest('a[href]')) return false;
+    if (el.closest(LINK) || el.querySelector(LINK)) return false;
     const box = el.getBoundingClientRect();
     return box.width > 0 && box.top > 120 && box.bottom < innerHeight - 120 && el.textContent.trim().length >= 3;
   });
@@ -77,13 +79,13 @@ const violate = async (rule, detail) => {
   window.__imessengerSnapshotRequest = `${OUT}/violation-${state.step}.png`;
   for (let i = 0; i < 50 && !window.__imessengerSnapshotDone; i++) await sleep(100);
 };
-// A known bug, counted once, not a failure (#72).
+// A known bug, counted once, not a failure.
 const known = (what) => state.known.includes(what) || state.known.push(what);
 
 // Never let the webview's own context menu open: an NSMenu blocks the app
 // until it is closed, and nobody is there to close it.
 window.addEventListener('contextmenu', (event) => event.defaultPrevented || event.preventDefault());
-// iMessenger's script's own errors.
+// VN Mess's script's own errors.
 const scriptErrors = [];
 window.addEventListener('error', (event) => /user-script/.test(`${event.filename} ${event.error?.stack}`) && scriptErrors.push(String(event.message).slice(0, 200)));
 const themeStyle = () => document.getElementById('imessenger-theme');
@@ -235,8 +237,7 @@ const ACTIONS = {
     await input([{ key: 'Escape' }]);
     await sleep(1200);
     if (viewerOpen()) {
-      if (withText) known('#72: Escape leaves the viewer open while the message box has text');
-      else await violate('Escape closes the viewer', 'still open');
+      await violate('Escape closes the viewer', 'still open');
       await closeViewer();
     }
     return withText ? 'viewer, box with text' : 'viewer';
@@ -311,7 +312,7 @@ const ACTIONS = {
     const reply = random() < 0.4;
     if (reply) await ACTIONS.replyStart();
     await input([{ click: point(composer()) }]);
-    const text = `iMessenger test ${SEED}-${state.step}${reply ? ' (reply)' : ''}`;
+    const text = `VN Mess test ${SEED}-${state.step}${reply ? ' (reply)' : ''}`;
     await input([{ type: text }, { key: 'Enter' }]);
     state.sends += 1;
     save();
@@ -353,7 +354,7 @@ const weighted = Object.entries(WEIGHTS).flatMap(([name, weight]) => Array(weigh
 
 // After every step.
 const checkAlways = async () => {
-  if (scriptErrors.length) await violate("no errors from iMessenger's script", scriptErrors.splice(0).join(' | '));
+  if (scriptErrors.length) await violate("no errors from VN Mess's script", scriptErrors.splice(0).join(' | '));
   if (/Couldn.t load chats/.test(document.body.innerText)) await violate("no \"Couldn't load chats\"", 'the error screen shows');
   const id = openThread();
   if (id && composer() && !replying() && !viewerOpen() && state.widths[id]) {

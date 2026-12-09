@@ -1,4 +1,4 @@
-//! iMessenger's About panel: the standard macOS one, with credits that link to the
+//! VN Mess's About panel: the standard macOS one, with credits that link to the
 //! project and its author.
 
 use tauri::{AppHandle, Runtime};
@@ -68,7 +68,7 @@ pub fn show<R: Runtime>(app: &AppHandle<R>) {
     let handle = app.clone();
     app.dialog()
         .message(format!("{version}\n\n{}\n{WEBSITE}", made_by(lang, name)))
-        .title("iMessenger")
+        .title("VN Mess")
         .buttons(MessageDialogButtons::OkCancelCustom(
             i18n::pick(lang, "Open GitHub", "Mở GitHub").into(),
             i18n::pick(lang, "Close", "Đóng").into(),

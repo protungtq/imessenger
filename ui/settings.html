@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>iMessenger Settings</title>
+<title>VN Mess Settings</title>
 <style>
   :root {
     --bg: #f2f2f7;
@@ -178,7 +178,7 @@
   <div class="group">
     <label class="row">
       <span class="label"><span data-i18n="language">Language</span>
-        <span class="hint" data-i18n="languageHint">iMessenger's own menus and windows. Messenger follows your Facebook account.</span>
+        <span class="hint" data-i18n="languageHint">VN Mess's own menus and windows. Messenger follows your Facebook account.</span>
       </span>
       <select data-key="language">
         <option value="" data-i18n="automatic">Automatic</option>
@@ -193,7 +193,7 @@
       <span class="switch"><input type="checkbox" data-key="spellCheck"><span></span></span>
     </label>
     <label class="row">
-      <span class="label" data-i18n="launchAtLogin">Open iMessenger at login</span>
+      <span class="label" data-i18n="launchAtLogin">Open VN Mess at login</span>
       <span class="switch"><input type="checkbox" data-key="launchAtLogin"><span></span></span>
     </label>
     <label class="row" data-needs="launchAtLogin">
@@ -204,7 +204,7 @@
     </label>
     <label class="row">
       <span class="label"><span data-i18n="closeToTray">Keep running when the window is closed</span>
-        <span class="hint" data-i18n="closeToTrayHint">iMessenger stays in the <span data-tray></span> so messages still arrive.</span>
+        <span class="hint" data-i18n="closeToTrayHint">VN Mess stays in the <span data-tray></span> so messages still arrive.</span>
       </span>
       <span class="switch"><input type="checkbox" data-key="closeToTray"><span></span></span>
     </label>
@@ -251,7 +251,17 @@
       <button type="button" data-open="" data-i18n="open">Open…</button>
     </div>
   </div>
-  <p class="note" data-messenger-missing data-i18n="messengerMissing" hidden>These belong to your Messenger account. Open iMessenger's window and sign in to change them here.</p>
+  <p class="note" data-messenger-missing data-i18n="messengerMissing" hidden>These belong to your Messenger account. Open VN Mess's window and sign in to change them here.</p>
+
+  <h2 data-i18n="chats">Chats</h2>
+  <div class="group">
+    <label class="row">
+      <span class="label"><span data-i18n="showPinnedChats">Show pinned chats</span>
+        <span class="hint" data-i18n="showPinnedChatsHint">Pins your mobile-pinned and device-pinned chats to the top of the list. Reloads Messenger to apply.</span>
+      </span>
+      <span class="switch"><input type="checkbox" data-key="showPinnedChats"><span></span></span>
+    </label>
+  </div>
 
   <h2 data-i18n="notifications">Notifications</h2>
   <div class="group">
@@ -335,13 +345,13 @@
     <div class="themes" id="themes" role="radiogroup" aria-label="Theme" data-i18n-label="theme"></div>
     <label class="row">
       <span class="label"><span data-i18n="themeIcon">App icon follows the theme</span>
-        <span class="hint" data-i18n="themeIconHint">With Zalo, WhatsApp or Teams, the icon shows that app's logo with an iMessenger badge.</span>
+        <span class="hint" data-i18n="themeIconHint">With Zalo, WhatsApp or Teams, the icon shows that app's logo with an VN Mess badge.</span>
       </span>
       <span class="switch"><input type="checkbox" data-key="themeIcon"><span></span></span>
     </label>
     <div class="row">
       <span class="label"><span data-i18n="appIcon">App icon</span>
-        <span class="hint" data-i18n="appIconHint">Use your own .png or .ico picture as iMessenger's icon in the Dock, taskbar and tray. The loading screen shows it from the next start.</span>
+        <span class="hint" data-i18n="appIconHint">Use your own .png or .ico picture as VN Mess's icon in the Dock, taskbar and tray. The loading screen shows it from the next start.</span>
       </span>
       <span class="controls">
         <button type="button" id="choose-icon" data-i18n="choose">Choose…</button>
@@ -350,9 +360,9 @@
     </div>
     <label class="row">
       <span class="label"><span data-i18n="appName">App name</span>
-        <span class="hint" data-i18n="appNameHint">Shown on iMessenger's windows and tray icon, and on Windows at the top of its notifications. The Dock, menu bar, Start menu and Finder keep the name iMessenger, as do notifications on a Mac.</span>
+        <span class="hint" data-i18n="appNameHint">Shown on VN Mess's windows and tray icon, and on Windows at the top of its notifications. The Dock, menu bar, Start menu and Finder keep the name VN Mess, as do notifications on a Mac.</span>
       </span>
-      <input type="text" data-key="appName" placeholder="iMessenger" maxlength="40" spellcheck="false" autocomplete="off">
+      <input type="text" data-key="appName" placeholder="VN Mess" maxlength="40" spellcheck="false" autocomplete="off">
     </label>
     <label class="row">
       <span class="label"><span data-i18n="hideAvatars">Hide profile pictures</span>
@@ -400,15 +410,15 @@
   const VI = {
     general: 'Chung',
     language: 'Ngôn ngữ',
-    languageHint: 'Menu và cửa sổ của iMessenger. Messenger theo ngôn ngữ tài khoản Facebook.',
+    languageHint: 'Menu và cửa sổ của VN Mess. Messenger theo ngôn ngữ tài khoản Facebook.',
     spellCheck: 'Kiểm tra chính tả',
     spellCheckHint: 'Tự động gạch chân đỏ những từ gõ sai. Nếu gõ tiếng Việt đúng mà vẫn bị gạch, bạn chỉ cần tắt tính năng này đi.',
     automatic: 'Tự động',
-    launchAtLogin: 'Mở iMessenger khi đăng nhập máy',
+    launchAtLogin: 'Mở VN Mess khi đăng nhập máy',
     startHidden: 'Mở ở chế độ chạy nền',
-    startHiddenHint: 'Khi tự mở lúc đăng nhập, iMessenger nằm ở <span data-tray></span> thay vì hiện cửa sổ.',
+    startHiddenHint: 'Khi tự mở lúc đăng nhập, VN Mess nằm ở <span data-tray></span> thay vì hiện cửa sổ.',
     closeToTray: 'Vẫn chạy khi đóng cửa sổ',
-    closeToTrayHint: 'iMessenger nằm ở <span data-tray></span> nên vẫn nhận được tin nhắn.',
+    closeToTrayHint: 'VN Mess nằm ở <span data-tray></span> nên vẫn nhận được tin nhắn.',
     updates: 'Cập nhật',
     updatesHint: 'Có bản mới sẽ tự báo, không muốn chờ thì bấm kiểm tra ngay.',
     checkNow: 'Kiểm tra ngay',
@@ -429,7 +439,10 @@
     morePrefs: 'Tuỳ chọn khác của Messenger',
     morePrefsHint: 'Thanh toán, gửi tin nhắn và chặn.',
     open: 'Mở…',
-    messengerMissing: 'Các mục này thuộc tài khoản Messenger của bạn. Mở cửa sổ iMessenger và đăng nhập để chỉnh ở đây.',
+    messengerMissing: 'Các mục này thuộc tài khoản Messenger của bạn. Mở cửa sổ VN Mess và đăng nhập để chỉnh ở đây.',
+    chats: 'Đoạn chat',
+    showPinnedChats: 'Hiện đoạn chat đã ghim',
+    showPinnedChatsHint: 'Ghim các đoạn chat đã ghim trên điện thoại và trên máy này lên đầu danh sách. Tải lại Messenger để áp dụng.',
     notifications: 'Thông báo',
     showNotifications: 'Hiện thông báo',
     preview: 'Hiện người gửi và nội dung',
@@ -452,13 +465,13 @@
     add: 'Thêm…',
     remove: 'Xoá',
     themeIcon: 'Biểu tượng ứng dụng theo theme',
-    themeIconHint: 'Với Zalo, WhatsApp hoặc Teams, biểu tượng là logo của app đó kèm huy hiệu iMessenger.',
+    themeIconHint: 'Với Zalo, WhatsApp hoặc Teams, biểu tượng là logo của app đó kèm huy hiệu VN Mess.',
     appIcon: 'Biểu tượng ứng dụng',
-    appIconHint: 'Dùng ảnh .png hoặc .ico của bạn làm biểu tượng iMessenger trên Dock, thanh tác vụ và khay hệ thống. Màn hình chờ sẽ đổi theo từ lần mở app sau.',
+    appIconHint: 'Dùng ảnh .png hoặc .ico của bạn làm biểu tượng VN Mess trên Dock, thanh tác vụ và khay hệ thống. Màn hình chờ sẽ đổi theo từ lần mở app sau.',
     choose: 'Chọn…',
     reset: 'Đặt lại',
     appName: 'Tên ứng dụng',
-    appNameHint: 'Tên hiện trên cửa sổ, khay hệ thống, và trên Windows là tên ở đầu mỗi thông báo. Dock, thanh menu, menu Start, Finder và thông báo trên Mac vẫn giữ tên iMessenger.',
+    appNameHint: 'Tên hiện trên cửa sổ, khay hệ thống, và trên Windows là tên ở đầu mỗi thông báo. Dock, thanh menu, menu Start, Finder và thông báo trên Mac vẫn giữ tên VN Mess.',
     hideAvatars: 'Ẩn ảnh đại diện',
     hideAvatarsHint: 'Chỉ hiện chữ cái đầu của tên, tiện khi người khác nhìn thấy màn hình.',
     darkMode: 'Chế độ tối',
@@ -467,7 +480,7 @@
     macCalls: 'Cho phép gọi trong đoạn chat mã hoá',
     macCallsHint: 'Bật tính năng gọi Facebook đã có sẵn cho trình duyệt kiểu Safari nhưng chưa mở cho mọi người. Tắt đi nếu cuộc gọi bị trục trặc.',
   };
-  // iMessenger passes its language before the page loads (webview.rs), so the
+  // VN Mess passes its language before the page loads (webview.rs), so the
   // window opens in it; the settings say it again (render).
   let lang = window.__imessengerLang ?? 'en';
   const say = (en, vi) => (lang === 'vi' ? vi : en);
@@ -476,7 +489,7 @@
   function translate() {
     const words = lang === 'vi' ? VI : {};
     document.documentElement.lang = lang;
-    document.title = say('iMessenger Settings', 'Cài đặt iMessenger');
+    document.title = say('VN Mess Settings', 'Cài đặt VN Mess');
     for (const el of document.querySelectorAll('[data-i18n]')) {
       if (!english.has(el)) english.set(el, el.innerHTML);
       el.innerHTML = words[el.dataset.i18n] ?? english.get(el);
@@ -524,7 +537,7 @@
     renderMessenger(view.messenger);
   }
 
-  // Messenger's own Preferences, reported by iMessenger's window; changes go back
+  // Messenger's own Preferences, reported by VN Mess's window; changes go back
   // through it.
   const prefInputs = [...document.querySelectorAll('[data-pref]')];
   const pref = (name) => document.querySelector(`[data-pref="${name}"]`);
@@ -565,7 +578,7 @@
     button.addEventListener('click', () => invoke('open_messenger_preferences', { section: button.dataset.open || null }));
   }
 
-  // Themes: Messenger's own look, then those iMessenger has (themes.rs), each a
+  // Themes: Messenger's own look, then those VN Mess has (themes.rs), each a
   // card with a small chat window in its colours.
   const messengerPreview = () =>
     matchMedia('(prefers-color-scheme: dark)').matches
@@ -771,20 +784,20 @@
     invoke('test_notification').then(
       () => {
         result.textContent = say(
-          'Sent. If nothing appeared, check that notifications are allowed for iMessenger in your system settings.',
-          'Đã gửi. Nếu không thấy gì, hãy xem iMessenger đã được phép gửi thông báo trong cài đặt hệ thống chưa.',
+          'Sent. If nothing appeared, check that notifications are allowed for VN Mess in your system settings.',
+          'Đã gửi. Nếu không thấy gì, hãy xem VN Mess đã được phép gửi thông báo trong cài đặt hệ thống chưa.',
         );
       },
       (err) => { result.textContent = say(`Couldn't send: ${err}`, `Không gửi được: ${err}`); },
     );
   });
   // Its answer (up to date, a new version to install, or an error) is a
-  // dialog from iMessenger, as from the menu's Check for Updates….
+  // dialog from VN Mess, as from the menu's Check for Updates….
   document.getElementById('check-updates').addEventListener('click', () => {
     invoke('check_for_updates').catch(showError);
   });
   invoke('plugin:app|version').then((version) => {
-    document.getElementById('version').textContent = `iMessenger ${version}.`;
+    document.getElementById('version').textContent = `VN Mess ${version}.`;
   }, () => {});
   invoke('get_settings').then(render, (err) => { errorBox.textContent = String(err); });
   // Messenger's preferences may change while this is

@@ -1,4 +1,4 @@
-// Runs iMessenger's recovery (19-recover.js: reloading after sleep, when a
+// Runs VN Mess's recovery (19-recover.js: reloading after sleep, when a
 // connection stays down, and on Messenger's error screen) against a fake
 // clock, fake WebSockets and a fake Facebook. `node tests/recover.mjs`
 // The live version, against the real page: tests/app/live-check.sh.
@@ -51,7 +51,7 @@ function world({ online = true, stored = null } = {}) {
   const storage = new Map(stored ? [['imessenger.recovered', JSON.stringify(stored(w.now))]] : []);
   const window = Object.assign(new EventTarget(), { WebSocket: FakeSocket, __imessengerDebug: true, __imessengerErrors: w.notes, opener: null });
   w.window = window;
-  // iMessenger's native side: starting again, at most every 30 minutes.
+  // VN Mess's native side: starting again, at most every 30 minutes.
   w.restarts = 0;
   w.restartAllowed = true;
   const invoke = async (command) => {
@@ -258,11 +258,11 @@ const MIN = 60_000;
   check("Messenger's worker hangs twice: a reload", once === 0 && w.reloads === 1 && w.restarts === 0, { once, reloads: w.reloads, notes: w.notes });
 }
 {
-  // Stuck again within 10 minutes of reloading for it: iMessenger starts again.
+  // Stuck again within 10 minutes of reloading for it: VN Mess starts again.
   const w = world({ stored: (now) => ({ at: now - 3 * MIN, reason: 'encrypted chats stuck' }) });
   w.page.recover('encrypted chats stuck');
   await w.advance(30_000);
-  check('stuck again right after a reload for it: iMessenger starts again', w.reloads === 0 && w.restarts === 1, { reloads: w.reloads, restarts: w.restarts, notes: w.notes });
+  check('stuck again right after a reload for it: VN Mess starts again', w.reloads === 0 && w.restarts === 1, { reloads: w.reloads, restarts: w.restarts, notes: w.notes });
 }
 {
   // The native side says no (it started again under 30 minutes ago).

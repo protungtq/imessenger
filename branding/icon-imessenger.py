@@ -1,11 +1,11 @@
-"""iMessenger icon: a white i (dot + stem, drawn as strokes like iMessenger's f) on a
+"""VN Mess icon: a white i (dot + stem, drawn as strokes like VN Mess's f) on a
 cyan-to-blue-to-violet gradient, in Apple's rounded square, drawn per size.
 
     python3 branding/icon-imessenger.py OUT_DIR   # icon-16.svg ... icon-1024.svg
 
 Render each SVG at its own size with cairosvg, copy icon-1024.png to
 app-icon.png and run `npx tauri icon app-icon.png` for the platform icon set.
-Based on branding/icon.py from iMessenger (MIT)."""
+Based on branding/icon.py from VN Mess (MIT)."""
 import math, pathlib, sys
 
 def superellipse(cx, cy, w, h, n, steps=720):
@@ -18,7 +18,7 @@ def superellipse(cx, cy, w, h, n, steps=720):
 
 SQUIRCLE = superellipse(512, 512, 824, 824, 5.0)
 
-# iMessenger's own gradient, top left to bottom right (cyan -> blue -> violet).
+# VN Mess's own gradient, top left to bottom right (cyan -> blue -> violet).
 INK = [("0", "#22D3EE"), ("0.5", "#3B82F6"), ("1", "#8B5CF6")]
 INK_FROM, INK_TO = (180, 150), (850, 880)
 

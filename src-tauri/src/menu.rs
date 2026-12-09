@@ -81,45 +81,45 @@ fn tray_menu<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R
     Menu::with_items(
         app,
         &[
-            &MenuItem::with_id(app, SHOW, t("Show iMessenger", "Mở iMessenger"), true, None::<&str>)?,
+            &MenuItem::with_id(app, SHOW, t("Show VN Mess", "Mở VN Mess"), true, None::<&str>)?,
             &MenuItem::with_id(app, MESSAGES, t("Open Chats", "Mở đoạn chat"), true, None::<&str>)?,
             &MenuItem::with_id(app, RELOAD, t("Reload", "Tải lại"), true, None::<&str>)?,
             &MenuItem::with_id(app, SETTINGS, t("Settings…", "Cài đặt…"), true, None::<&str>)?,
             &MenuItem::with_id(app, CHECK_FOR_UPDATES, t("Check for Updates…", "Kiểm tra cập nhật…"), true, None::<&str>)?,
-            &MenuItem::with_id(app, ABOUT, t("About iMessenger", "Giới thiệu về iMessenger"), true, None::<&str>)?,
+            &MenuItem::with_id(app, ABOUT, t("About VN Mess", "Giới thiệu về VN Mess"), true, None::<&str>)?,
             &PredefinedMenuItem::separator(app)?,
-            &MenuItem::with_id(app, QUIT, t("Quit iMessenger", "Thoát iMessenger"), true, None::<&str>)?,
+            &MenuItem::with_id(app, QUIT, t("Quit VN Mess", "Thoát VN Mess"), true, None::<&str>)?,
         ],
     )
 }
 
 /// macOS needs a menu bar for copy/paste shortcuts; it has navigation too.
 /// Tauri's default menu (App, File, Edit, View, Window, Help) with Go before
-/// Window, built here so every item can be named in iMessenger's language; the
+/// Window, built here so every item can be named in VN Mess's language; the
 /// Vietnamese names are the ones macOS itself uses.
 #[cfg(target_os = "macos")]
 fn app_menu<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R>> {
     use tauri::menu::{Submenu, HELP_SUBMENU_ID, WINDOW_SUBMENU_ID};
 
     let t = |en, vi| pick(lang, en, vi);
-    // Its About iMessenger is iMessenger's own (with credits), followed by Check for
+    // Its About VN Mess is VN Mess's own (with credits), followed by Check for
     // Updates…, a separator and Settings.
     let app_submenu = Submenu::with_items(
         app,
         &app.package_info().name,
         true,
         &[
-            &MenuItem::with_id(app, ABOUT, t("About iMessenger", "Giới thiệu về iMessenger"), true, None::<&str>)?,
+            &MenuItem::with_id(app, ABOUT, t("About VN Mess", "Giới thiệu về VN Mess"), true, None::<&str>)?,
             &MenuItem::with_id(app, CHECK_FOR_UPDATES, t("Check for Updates…", "Kiểm tra cập nhật…"), true, None::<&str>)?,
             &PredefinedMenuItem::separator(app)?,
             &MenuItem::with_id(app, SETTINGS, t("Settings…", "Cài đặt…"), true, Some("CmdOrCtrl+,"))?,
             &PredefinedMenuItem::separator(app)?,
             &PredefinedMenuItem::services(app, Some(t("Services", "Dịch vụ")))?,
             &PredefinedMenuItem::separator(app)?,
-            &PredefinedMenuItem::hide(app, Some(t("Hide iMessenger", "Ẩn iMessenger")))?,
+            &PredefinedMenuItem::hide(app, Some(t("Hide VN Mess", "Ẩn VN Mess")))?,
             &PredefinedMenuItem::hide_others(app, Some(t("Hide Others", "Ẩn các ứng dụng khác")))?,
             &PredefinedMenuItem::separator(app)?,
-            &PredefinedMenuItem::quit(app, Some(t("Quit iMessenger", "Thoát iMessenger")))?,
+            &PredefinedMenuItem::quit(app, Some(t("Quit VN Mess", "Thoát VN Mess")))?,
         ],
     )?;
     let file = Submenu::with_items(
@@ -224,7 +224,7 @@ pub fn show_account_menu<R: Runtime>(
             &MenuItem::with_id(app, LOG_OUT, t("Log Out", "Đăng xuất"), true, None::<&str>)?,
         ],
     )?;
-    // The page measures in CSS pixels, which iMessenger's zoom setting scales.
+    // The page measures in CSS pixels, which VN Mess's zoom setting scales.
     let zoom = settings::current(app).zoom;
     window.popup_menu_at(&menu, LogicalPosition::new(x * zoom, y * zoom))
 }

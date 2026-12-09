@@ -1,5 +1,5 @@
 name: Bug report / Báo lỗi
-description: Something in iMessenger doesn't work / Có gì đó trong iMessenger không chạy đúng
+description: Something in VN Mess doesn't work / Có gì đó trong VN Mess không chạy đúng
 labels: [bug]
 body:
   - type: markdown
@@ -11,10 +11,10 @@ body:
   - type: input
     id: version
     attributes:
-      label: iMessenger version / Phiên bản iMessenger
+      label: VN Mess version / Phiên bản VN Mess
       description: |
-        In Settings, under Updates, or in About iMessenger (macOS: the iMessenger menu; Windows and Linux: the menu of iMessenger's icon in the tray).
-        Xem trong Cài đặt, mục Cập nhật, hoặc Giới thiệu về iMessenger (macOS: menu iMessenger; Windows và Linux: menu của icon iMessenger ở khay hệ thống).
+        In Settings, under Updates, or in About VN Mess (macOS: the VN Mess menu; Windows and Linux: the menu of VN Mess's icon in the tray).
+        Xem trong Cài đặt, mục Cập nhật, hoặc Giới thiệu về VN Mess (macOS: menu VN Mess; Windows và Linux: menu của icon VN Mess ở khay hệ thống).
       placeholder: "0.1.29"
     validations:
       required: true
@@ -37,8 +37,8 @@ body:
     attributes:
       label: OS version / Phiên bản hệ điều hành
       description: |
-        On Linux, also the distribution and how you installed iMessenger (.deb, .rpm, AppImage).
-        Trên Linux, ghi thêm bản phân phối và cách cài iMessenger (.deb, .rpm, AppImage).
+        On Linux, also the distribution and how you installed VN Mess (.deb, .rpm, AppImage).
+        Trên Linux, ghi thêm bản phân phối và cách cài VN Mess (.deb, .rpm, AppImage).
       placeholder: "macOS 15.6 / Windows 11 24H2 / Ubuntu 24.04, .deb"
     validations:
       required: true
@@ -101,7 +101,7 @@ body:
         Ở facebook.com/messages trên Chrome hay Safari. Nếu ở đó cũng bị thì lỗi từ phía Facebook.
       options:
         - Didn't try / Chưa thử
-        - "No, only in iMessenger / Không, chỉ iMessenger bị"
+        - "No, only in VN Mess / Không, chỉ VN Mess bị"
         - "Yes, there too / Có, ở đó cũng bị"
     validations:
       required: false

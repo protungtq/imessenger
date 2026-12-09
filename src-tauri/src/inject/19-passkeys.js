@@ -1,7 +1,7 @@
   // Passkeys (#9). A webview may use them only in an app Apple has let act
-  // as a web browser, so in iMessenger every passkey request is turned down at
+  // as a web browser, so in VN Mess every passkey request is turned down at
   // once (NotAllowedError, measured in WebKit) and Facebook's sign-in, when
-  // an account's two-factor method is a passkey, seemed stuck. iMessenger says why
+  // an account's two-factor method is a passkey, seemed stuck. VN Mess says why
   // and what to do instead. Passkey autofill (conditional mediation) asks
   // silently on the login page and is let be.
   const PASSKEY_NOTE = 'imessenger-passkey-note';
@@ -48,8 +48,8 @@
     box.setAttribute('role', 'alert');
     const text = document.createElement('span');
     text.textContent = say(
-      "Passkeys can't be used in iMessenger. Choose “Try another way” and sign in with a code from your authenticator app or a text message.",
-      'iMessenger không dùng được passkey. Hãy chọn “Thử cách khác” và đăng nhập bằng mã từ ứng dụng xác thực hoặc tin nhắn SMS.',
+      "Passkeys can't be used in VN Mess. Choose “Try another way” and sign in with a code from your authenticator app or a text message.",
+      'VN Mess không dùng được passkey. Hãy chọn “Thử cách khác” và đăng nhập bằng mã từ ứng dụng xác thực hoặc tin nhắn SMS.',
     );
     const ok = document.createElement('button');
     ok.type = 'button';

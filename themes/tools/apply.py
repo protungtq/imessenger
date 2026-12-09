@@ -3,7 +3,7 @@
 
   python3 apply.py <theme.css> <out.js> [body.js ...] [--dark]
 
-The probe puts the CSS in <style id="imessenger-theme"> the way iMessenger does (without
+The probe puts the CSS in <style id="imessenger-theme"> the way VN Mess does (without
 UNDER_EVERY_THEME), waits 1.5 s, with --dark turns the page dark (in the page
 only: nothing is saved, and it lasts until Facebook rewrites the class or the
 page reloads), then runs the body files one after the other. The last body must

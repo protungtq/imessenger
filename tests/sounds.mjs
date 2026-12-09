@@ -1,5 +1,5 @@
-// Runs iMessenger's handling of Messenger's sounds (SoundPlayer's sounds through Web
-// Audio, so WebKit doesn't make iMessenger Now Playing) against fake media
+// Runs VN Mess's handling of Messenger's sounds (SoundPlayer's sounds through Web
+// Audio, so WebKit doesn't make VN Mess Now Playing) against fake media
 // elements and a fake Web Audio, and whether a notification rings on Windows
 // (shouldRing). `node tests/sounds.mjs`
 import { readdirSync, readFileSync } from 'node:fs';

@@ -1,4 +1,4 @@
-  // Scroll bars like macOS overlay scroll bars. On macOS iMessenger asks AppKit for
+  // Scroll bars like macOS overlay scroll bars. On macOS VN Mess asks AppKit for
   // them (AppleShowScrollBars, see main.rs); WebKit then draws them itself and
   // moves them on its scrolling thread, in step with the content, and the page
   // only makes them thin (which also sets aside Facebook's own

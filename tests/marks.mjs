@@ -219,7 +219,7 @@ check('after editing: the edit box left in the chat loses its marks', ui(edit.pa
   check('a link preview is the composer bar, with no reply marks', ui(preview) === 'composer-bar' && [...preview.descendants()].every((el) => ui(el) === null));
 }
 
-// Marks left by iMessenger 0.1.34, which marked the whole chat while editing.
+// Marks left by VN Mess 0.1.34, which marked the whole chat while editing.
 {
   const old = chat();
   const box = composer();
@@ -232,6 +232,38 @@ check('after editing: the edit box left in the chat loses its marks', ui(edit.pa
   check('a composer mark on the whole chat is taken off', ui(old.outer) === null && ui(old.outer.previousElementSibling) === null);
   check('a message box mark on a message button is taken off', ui(stray) === null);
   check('the real message box is still the composer', ui(box.region) === 'composer');
+}
+
+// Filled-circle composer icons share the same outer circle path: "+" ("Open
+// more actions") must stay more-actions, only the X icon is record-cancel, and
+// the pause icon during replay is record-play.
+{
+  const m = chat();
+  const plus = button('M8 .5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM8.001 4a.75.75 0 0 1 .75.75v2.5h2.499', { 'aria-haspopup': 'menu' });
+  const emoji = button('M210.5,405 C209.121');
+  const send = button('M16.6915026,12.4744748');
+  const region = div(
+    { role: 'region', 'aria-label': 'Thread composer' },
+    div({}, new El('span', {}, [plus])),
+    div({}, div({}, textbox()), new El('span', {}, [emoji])),
+    new El('span', {}, [send]),
+  );
+  m.bottom.append(div({}, region));
+  markUi(m.main, null, m.log, null);
+  check('filled-circle + button is more-actions, not record-cancel', ui(plus) === 'more-actions' && marked(m.main, 'record-cancel').length === 0, ui(plus));
+
+  const cancel = button('M8 .5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zm2.78 4.72a.75.75 0 0 1 0 1.06');
+  const pause = button('M8 .5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM5.75 5h.5a.75.75 0 0 1 .75.75');
+  const recRegion = div(
+    { role: 'region', 'aria-label': 'Thread composer' },
+    div({}, new El('span', {}, [cancel]), new El('span', {}, [pause])),
+    div({}, div({}, textbox())),
+    new El('span', {}, [send]),
+  );
+  region.parentElement.remove();
+  m.bottom.append(div({}, recRegion));
+  markUi(m.main, null, m.log, null);
+  check('voice-clip X is record-cancel and circle pause is record-play', ui(cancel) === 'record-cancel' && ui(pause) === 'record-play', [ui(cancel), ui(pause)]);
 }
 
 console.log(results.join('\n'));

@@ -1,4 +1,4 @@
-// iMessenger: an unofficial desktop shell for Messenger on the web.
+// VN Mess: an unofficial desktop shell for Messenger on the web.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod about;
@@ -25,7 +25,7 @@ use tauri_plugin_window_state::StateFlags;
 
 pub const MAIN_WINDOW: &str = "main";
 
-/// Passed by the login item, so iMessenger can start hidden when the user asked.
+/// Passed by the login item, so VN Mess can start hidden when the user asked.
 pub const AUTOSTART_ARG: &str = "--autostart";
 
 fn main() {
@@ -45,8 +45,8 @@ fn main() {
             tauri_plugin_window_state::Builder::default()
                 // Closing only hides the window, so never restore it hidden.
                 .with_state_flags(StateFlags::all() & !StateFlags::VISIBLE)
-                // Not popups: they open centred on iMessenger's window anyway. On
-                // Windows restoring one froze iMessenger. A popup is built on the
+                // Not popups: they open centred on VN Mess's window anyway. On
+                // Windows restoring one froze VN Mess. A popup is built on the
                 // main thread, inside WebView2's new-window callback, and this
                 // plugin moved it while Tauri held its plugin lock; the move's
                 // own window events then waited for that lock forever. Labels
@@ -70,6 +70,8 @@ fn main() {
             settings::update_settings,
             settings::sync_messenger_prefs,
             settings::set_pane_widths,
+            settings::get_pinned_chats,
+            settings::set_pinned_chats,
             settings::set_messenger_pref,
             settings::open_messenger_preferences,
             webview::open_settings,
@@ -118,7 +120,7 @@ fn main() {
             }
         })
         .build(tauri::generate_context!())
-        .expect("failed to build iMessenger")
+        .expect("failed to build VN Mess")
         .run(|_app, _event| {
             #[cfg(target_os = "macos")]
             if let tauri::RunEvent::Reopen { .. } = _event {

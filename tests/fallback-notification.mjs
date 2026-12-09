@@ -1,4 +1,4 @@
-// Runs iMessenger's own notification for new messages (notifyNewestChat, used when
+// Runs VN Mess's own notification for new messages (notifyNewestChat, used when
 // Messenger stays quiet) against a fake chat list: it says each message once.
 // `node tests/fallback-notification.mjs`
 import { readdirSync, readFileSync } from 'node:fs';
@@ -53,7 +53,7 @@ function world(chats) {
     isMuted: () => false,
     lastPageNotification: 0,
     raisingFallback: false,
-    iMessengerNotification: class {
+    VNMessNotification: class {
       constructor(title, { body }) {
         w.notices.push(`${title}: ${body}`);
       }
@@ -121,7 +121,7 @@ const check = (name, ok, detail) => results.push(`${ok ? 'PASS' : 'FAIL'} ${name
   check('the same words after reading are a new message', w.notices.length === 2, w.notices);
 }
 {
-  // The chat that raised the count was read or muted while iMessenger waited;
+  // The chat that raised the count was read or muted while VN Mess waited;
   // the newest chat in the list is a muted group.
   const w = world([{ id: '20', name: 'Muted group', preview: 'spam', unread: false, from: '2', at: NOW - 500 }]);
   await w.notify();

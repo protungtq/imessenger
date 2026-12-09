@@ -1,6 +1,6 @@
 //! Downloads: the photo viewer's Download button, files sent in chats. WebKit
 //! and WebView2 save them to the Downloads folder without showing anything,
-//! so the button looked like it did nothing. iMessenger tells the page when one
+//! so the button looked like it did nothing. VN Mess tells the page when one
 //! is done (19-downloads.js shows it), and can show the file in its folder.
 
 use std::{path::PathBuf, sync::Mutex};
@@ -15,7 +15,7 @@ use crate::MAIN_WINDOW;
 static SAVING: Mutex<Vec<(String, PathBuf)>> = Mutex::new(Vec::new());
 
 /// The files downloaded so far. The page knows each by its index here, so it
-/// can't ask iMessenger to show any other file.
+/// can't ask VN Mess to show any other file.
 static SAVED: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
 
 /// The webviews' download handler: lets every download go to the Downloads

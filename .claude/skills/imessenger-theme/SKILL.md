@@ -1,20 +1,20 @@
 ---
 name: imessenger-theme
 description: >-
-  Make an iMessenger theme: a look copied from another chat app (measured in its web app,
+  Make an VN Mess theme: a look copied from another chat app (measured in its web app,
   or worked out from screenshots alone), or a theme of the user's own (Messenger's
   layout in new colours). Covers layout, light and dark colours, type, icons, emoji,
-  bubbles, composer, tooltips, menus and the avatar/account button; tests it in iMessenger;
+  bubbles, composer, tooltips, menus and the avatar/account button; tests it in VN Mess;
   and readies it for Settings › Add…, a pull request or a built-in theme. Use for
-  "make an iMessenger theme like Discord/Slack/Telegram/Teams", "theme giống <app>", "làm
-  theme <app> cho iMessenger", "clone <app>'s look", "a theme from these screenshots", "the
+  "make an VN Mess theme like Discord/Slack/Telegram/Teams", "theme giống <app>", "làm
+  theme <app> cho VN Mess", "clone <app>'s look", "a theme from these screenshots", "the
   old messenger.com look", or when continuing or fixing the Zalo, WhatsApp or Teams
   themes. Everything it needs is in this repo, so it works in a fork.
 ---
 
-# iMessenger theme
+# VN Mess theme
 
-iMessenger wraps facebook.com/messages. A theme is **CSS only**: the page script (`inject.js`)
+VN Mess wraps facebook.com/messages. A theme is **CSS only**: the page script (`inject.js`)
 puts it in the page, and the user picks it in Settings. Messenger stays underneath. The
 goal of a copied look: someone who uses `<app>` every day sees `<app>` at a glance, in
 light and dark, at 880×600.
@@ -23,14 +23,14 @@ Zalo, WhatsApp and Teams are shipped. The maintainer explained the same things f
 one; this skill holds them, so run it end to end without asking again.
 
 **Read before writing selectors:**
-- [hooks.md](hooks.md): every hook iMessenger gives themes, Messenger's variables, DOM
+- [hooks.md](hooks.md): every hook VN Mess gives themes, Messenger's variables, DOM
   landmarks, the CSS and performance gotchas.
 - [template.md](template.md): `whatsapp.src.css` section by section, the build.py and
   icons.json format, the decoration tricks.
 - [extraction.md](extraction.md): recon snippets, the five agent briefs, safety and
   measuring rules (measuring a live web app).
 - [screenshots.md](screenshots.md): working from screenshots alone.
-- [testing.md](testing.md): trying the theme in iMessenger, probes, dark and language checks,
+- [testing.md](testing.md): trying the theme in VN Mess, probes, dark and language checks,
   screenshots, restoring the user's app.
 
 ## 0. Before anything: what, from where, for whom
@@ -73,8 +73,8 @@ whether the theme is for them only (Settings › Add…) or a pull request.
 | Tools | `themes/tools/` ([README](../../../themes/tools/README.md)): `pixels.py` (colours from screenshots), `apply.py` (theme → probe), `run.sh`, `shoot.sh` + `demo-shot.js`, `bench.js`, `typing.js`, `viewer.js`, `typing-dots.js` |
 | Probe and snapshot | `src-tauri/src/probe.rs` (debug builds; the snapshot is macOS only) |
 | App icon per theme | `branding/icon.py --themes`, `branding/brands/<id>.svg`, `src-tauri/icons/themes/<id>-{256,512}.png`, `src-tauri/src/icon.rs` |
-| iMessenger's settings | `settings.json` (`theme`, `zoom`, `themeIcon`): macOS `~/Library/Application Support/asia.so1.imessenger/`, Windows `%APPDATA%\asia.so1.imessenger\`, Linux `~/.config/asia.so1.imessenger/` |
-| Themes added in Settings | `themes/<id>.css` in iMessenger's data folder: macOS the same folder as above, Windows the same, Linux `~/.local/share/asia.so1.imessenger/` |
+| VN Mess's settings | `settings.json` (`theme`, `zoom`, `themeIcon`): macOS `~/Library/Application Support/asia.so1.imessenger/`, Windows `%APPDATA%\asia.so1.imessenger\`, Linux `~/.config/asia.so1.imessenger/` |
+| Themes added in Settings | `themes/<id>.css` in VN Mess's data folder: macOS the same folder as above, Windows the same, Linux `~/.local/share/asia.so1.imessenger/` |
 
 ## Rules for every theme
 
@@ -87,7 +87,7 @@ whether the theme is for them only (Settings › Add…) or a pull request.
 - Marks first, English aria-label only as a fallback. Facebook translates labels.
 - Read-only in every real account: the target app and Messenger alike.
 - Back up `settings.json` before a test that touches it, restore it after, and reopen the
-  user's installed iMessenger. The debug and installed apps can't run side by side.
+  user's installed VN Mess. The debug and installed apps can't run side by side.
 - Screenshots of real chats and measurements from a real account stay on the machine
   (`spec/` is gitignored). Pictures that leave it (pull request, site) show demo content
   only (testing.md, "Demo screenshots").
@@ -137,7 +137,7 @@ Fill the ones that matter yourself, or leave them as known gaps.
 
 ## 3. Mapping table → `spec/mapping.md`
 
-One row per region of the target: **target region → iMessenger/Messenger hook → technique →
+One row per region of the target: **target region → VN Mess/Messenger hook → technique →
 can't**. Start from this (details in hooks.md). A recolour theme needs only the rows it
 changes.
 
@@ -145,7 +145,7 @@ changes.
 |---|---|---|
 | Title bar / window strip | `html::before`, height `var(--imessenger-title-bar)`; a taller band by raising `--header-height` in the chats | 28px macOS, 0 on Windows/Linux; `pointer-events: none`. Real controls in it: Messenger's search field moved there, `--imessenger-window-buttons` (hooks.md) |
 | App rail with app icons | `[role="navigation"]` `padding-left`, `::before` (colour, current item, hover), `::after` (masked icons + avatar) | items are pictures; only `account`/`settings` in `--imessenger-buttons` act |
-| Avatar + account/settings card | `--imessenger-avatar`, `account` in `--imessenger-buttons` (on the list) or `--imessenger-window-buttons` (anywhere), or `#imessenger-account` | opens iMessenger's **native** menu (name, Settings…, Log Out). The target's card can't be copied. |
+| Avatar + account/settings card | `--imessenger-avatar`, `account` in `--imessenger-buttons` (on the list) or `--imessenger-window-buttons` (anywhere), or `#imessenger-account` | opens VN Mess's **native** menu (name, Settings…, Log Out). The target's card can't be copied. |
 | Unread count | `html[data-imessenger-unread]::after` | `content: attr(data-imessenger-unread)` |
 | List title / logo | `[role="navigation"] h1 a` masked with a wordmark | |
 | New chat, list ⋯ | `a[href="/messages/new/"]`, `[data-imessenger-ui="list-menu"]` | svg mask |
@@ -165,7 +165,7 @@ changes.
 | Tooltips, menus, popovers | `[role="tooltip"]`, `[role="menu"]`, `--popover-background` + the island blocks | |
 | Photo viewer | `html[data-imessenger-media]` | in chats it is a layer at the same address (not `/messenger_media`, no dialog). Hide **everything** the theme draws or asks for: `html`/`body` pseudo-elements, the unread badge, `#imessenger-search-box`, `--imessenger-window-buttons` (scope them `:not([data-imessenger-media])`). Issue #1 was a theme's title and badge over a photo |
 | Calls | none: call windows get no theme | |
-| Scroll bars | `--chat-scrollbar-thumb-color` | iMessenger owns the scroll bars |
+| Scroll bars | `--chat-scrollbar-thumb-color` | VN Mess owns the scroll bars |
 | Type | font stack on `html :is(div, span, …)`, `@font-face` from a data URL | only openly licensed fonts bundled |
 
 **Decorations** that Messenger lacks (rails, extra tabs, title bars, badges) are drawn on
@@ -207,18 +207,18 @@ add rows only for what you change. No placeholders, no build step: the file is t
    bundled. Use the target's own fallback stack with its font first, so users who have it
    (e.g. Windows) get it.
 5. `python3 themes/<app>/build.py <out.css>`, then check the size: under 2 MB (WhatsApp is
-   613 KB). No `@import`, and `data:` URLs only. Build into iMessenger's data folder to try it
+   613 KB). No `@import`, and `data:` URLs only. Build into VN Mess's data folder to try it
    (section 5), and into `src-tauri/themes/<app>.css` when shipping.
 
 ## 5. Test (testing.md has the commands)
 
-**Quick loop, any system, no Rust needed.** The installed iMessenger is enough:
+**Quick loop, any system, no Rust needed.** The installed VN Mess is enough:
 
 1. The first time, add the theme with **Settings › Theme › Add…**: it checks the file,
-   copies it into iMessenger's data folder as `themes/<id>.css` (folders above) and selects it.
+   copies it into VN Mess's data folder as `themes/<id>.css` (folders above) and selects it.
    After that, build each change over that same file (testing.md, "Quick loop": don't
    name files there by hand).
-2. **Reload** (Cmd+R on macOS, Ctrl+R on Windows and Linux): iMessenger reads the file again on
+2. **Reload** (Cmd+R on macOS, Ctrl+R on Windows and Linux): VN Mess reads the file again on
    every page load. If the theme disappears, the file broke a rule (2 MB, `@import`, a
    non-`data:` URL): add it with Add… again to see why.
 3. Ask the user to look and send screenshots, light and dark (on macOS with a debug build
@@ -252,13 +252,13 @@ Screen Recording permission, the language check and the performance check:
    chat, a link preview, the details pane, and the `--imessenger-title-bar: 0` case.
 7. Performance: no `:has()` left of a combinator and none nested, full-chat pictures on a
    `will-change` layer, and `themes/tools/bench.js` (scroll, opening chats) the same with
-   and without the theme. Since 0.1.28 iMessenger draws up to 120 fps on a 120 Hz Mac: compare
+   and without the theme. Since 0.1.28 VN Mess draws up to 120 fps on a 120 Hz Mac: compare
    with a no-theme run, not with 60.
-8. Hide profile pictures (Settings › Appearance) on: iMessenger swaps people's pictures with
+8. Hide profile pictures (Settings › Appearance) on: VN Mess swaps people's pictures with
    `content: url(<initials svg>)`, so the theme must not use `content:` on them; resizing
    them with `zoom` or sizes is fine. Look at the list, header, messages and typing dots.
 9. Restore: quit the debug app, copy the backup over `settings.json`, reopen the user's
-   iMessenger (`open -a iMessenger`), close your Chrome tabs.
+   VN Mess (`open -a VN Mess`), close your Chrome tabs.
 
 On Windows and Linux the probes run too (`IMESSENGER_PROBE` and the rest work in any debug
 build), but there is no snapshot: ask the user for screenshots instead (testing.md).
@@ -276,7 +276,7 @@ file is, and that Remove in Settings takes it away.
    recolour's file there).
 3. `src-tauri/src/themes.rs`: add `("<app>", include_str!("../themes/<app>.css"))` to
    `BUILT_IN` (card order = array order), and update the module comment ("Zalo, WhatsApp
-   and Teams come with iMessenger"). Run `cd src-tauri && cargo test themes`.
+   and Teams come with VN Mess"). Run `cd src-tauri && cargo test themes`.
 4. Screenshots for the pull request, light and dark: demo content only (testing.md, "Demo
    screenshots"), or the user's own test chats that show no one else.
 5. The pull request says what it copies, what it can't (the mapping table's "can't"
@@ -332,7 +332,7 @@ release):
 - **Fonts:** OFL or Apache fonts may be bundled. Never bundle proprietary fonts (Segoe UI,
   SF Pro, vendor fonts): use the fallback stack with the vendor's font first.
 - **Pictures:** no vendor screenshots or marketing pictures in the repo or on the site,
-  only iMessenger's own shots with demo content.
+  only VN Mess's own shots with demo content.
 
 ## Done when
 
@@ -350,5 +350,5 @@ release):
 - [ ] Scrolling as smooth as without the theme (`themes/tools/bench.js` on macOS)
 - [ ] Under 2 MB, `cargo test themes` passes, no broad `:has()`
 - [ ] Shipping: icon, Settings hint, site, llms.txt updated (maintainer)
-- [ ] The user's settings (and `.window-state.json`) are restored, their iMessenger reopened,
+- [ ] The user's settings (and `.window-state.json`) are restored, their VN Mess reopened,
       Chrome tabs closed, the target app's own settings put back as found

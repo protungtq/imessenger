@@ -44,8 +44,8 @@ const PEOPLE = (VI
 ).map(([name, snippet, time, letter, a, b]) => ({ name, snippet, time, pic: avatar(letter, a, b) }));
 const ME = VI ? { name: 'Khoa Trần', pic: avatar('K', '#0866ff', '#a033ff') } : { name: 'Alex Kim', pic: avatar('A', '#0866ff', '#a033ff') };
 const SCRIPT = VI
-  ? [['in', 'Ủa đang xài laptop mới hả?'], ['in', 'Tưởng Messenger khai tử app trên Mac rồi mà 🤔'], ['out', 'Khai tử thật 😅'], ['out', 'Đây là iMessenger, thông báo, gọi điện đủ cả 🎉'], ['out', 'Tối nay đi ăn không? 🍜'], ['out', '7h quán cũ nha?']]
-  : [['in', 'Still on the new laptop?'], ['in', 'Thought Messenger killed the Mac app 🤔'], ['out', 'They did 😅'], ['out', 'This is iMessenger: notifications, calls, everything 🎉'], ['out', 'Dinner tonight? 🍜'], ['out', '7pm, the usual place?']];
+  ? [['in', 'Ủa đang xài laptop mới hả?'], ['in', 'Tưởng Messenger khai tử app trên Mac rồi mà 🤔'], ['out', 'Khai tử thật 😅'], ['out', 'Đây là VN Mess, thông báo, gọi điện đủ cả 🎉'], ['out', 'Tối nay đi ăn không? 🍜'], ['out', '7h quán cũ nha?']]
+  : [['in', 'Still on the new laptop?'], ['in', 'Thought Messenger killed the Mac app 🤔'], ['out', 'They did 😅'], ['out', 'This is VN Mess: notifications, calls, everything 🎉'], ['out', 'Dinner tonight? 🍜'], ['out', '7pm, the usual place?']];
 const ACTIVE = VI ? 'Đang hoạt động' : 'Active now';
 
 const setPic = (el, url) => {

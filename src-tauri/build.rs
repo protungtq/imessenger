@@ -1,7 +1,7 @@
 use std::{env, fs, path::Path};
 
 fn main() {
-    // The script iMessenger runs in the Messenger page is written in parts
+    // The script VN Mess runs in the Messenger page is written in parts
     // (src/inject/), one per concern, sharing one function's scope; joined in
     // file-name order they make the script webview.rs puts in the page.
     let parts = Path::new("src/inject");
@@ -34,6 +34,8 @@ fn main() {
                 "menu_shortcut",
                 "sync_messenger_prefs",
                 "set_pane_widths",
+                "get_pinned_chats",
+                "set_pinned_chats",
                 "set_messenger_pref",
                 "open_messenger_preferences",
                 "test_notification",

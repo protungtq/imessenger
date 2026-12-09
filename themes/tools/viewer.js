@@ -1,4 +1,4 @@
-// Opens a photo in a read encrypted chat and checks iMessenger's handling of the viewer. Reads only; closes it at the end.
+// Opens a photo in a read encrypted chat and checks VN Mess's handling of the viewer. Reads only; closes it at the end.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const findPhoto = () => [...document.querySelectorAll('[role="main"] [data-message-id] img')].reverse().find((img) => { const r = img.getBoundingClientRect(); return r.width >= 100 && r.height >= 80 && r.top > 80 && r.bottom < innerHeight - 80; });
 const barLink = () => [...document.querySelectorAll('a[download]')].find((a) => !a.closest('[role="main"]') && a.getBoundingClientRect().width > 0 && a.getBoundingClientRect().top < 120);

@@ -1,13 +1,13 @@
 ---
 name: imessenger-chat-check
-description: Check how chats look in the real iMessenger app before a change to the page script or a theme ships. Run it for any CSS or inject change that can touch messages, bubbles, quotes, the chat's background or colours (0.1.31 shipped bare bubbles because one chat kind was never looked at).
+description: Check how chats look in the real VN Mess app before a change to the page script or a theme ships. Run it for any CSS or inject change that can touch messages, bubbles, quotes, the chat's background or colours (0.1.31 shipped bare bubbles because one chat kind was never looked at).
 ---
 
 # Chat check
 
 `tests/app/chat-check.sh [output dir] [max chats]` (macOS, debug build:
-`npx tauri build --debug --bundles app` first). It quits the running iMessenger,
-runs `tests/app/chat-check.js` as a probe, and opens the installed iMessenger again.
+`npx tauri build --debug --bundles app` first). It quits the running VN Mess,
+runs `tests/app/chat-check.js` as a probe, and opens the installed VN Mess again.
 
 ## What it covers
 
@@ -18,7 +18,7 @@ theme found:
 |---|---|
 | Chat | encrypted (e2ee), not encrypted, group |
 | Messenger chat theme | default, gradient, colour (and wallpaper) |
-| iMessenger look | Messenger, Zalo, WhatsApp, Teams, and any other theme in `src-tauri/themes/` (CSS put in the page, nothing saved) |
+| VN Mess look | Messenger, Zalo, WhatsApp, Teams, and any other theme in `src-tauri/themes/` (CSS put in the page, nothing saved) |
 | Mode | light, dark (Messenger's own setting, put back at the end) |
 | Messages | text bubbles (yours, theirs), quotes, emoji-only ("icons") |
 | Toasts | one of Facebook's own (`cometPushToast`) per look and mode, as a chat named `toast` |

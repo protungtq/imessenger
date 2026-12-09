@@ -1,4 +1,4 @@
-  // Privacy (iMessenger Settings): don't let people see that you're typing.
+  // Privacy (VN Mess Settings): don't let people see that you're typing.
   //
   // Messenger sends requests over the /ws/lightspeed WebSocket. A frame holds
   // parts: a type byte and a 2-byte stream id, then, except in the part that
@@ -11,12 +11,12 @@
   // (sendChatStateFromComposer) and is edited on its way there.
   const privacy = { blockTyping: Boolean(settings.blockTyping), hideAvatars: false, redactMode: false };
 
-  // Privacy (iMessenger Settings): people's pictures as their initials, for
+  // Privacy (VN Mess Settings): people's pictures as their initials, for
   // screens others can see. A person's picture in the chat list, the chat's
   // header, beside messages and in the details is drawn as a circle with the
   // first letter of the name, its colour following the name; one whose name
-  // iMessenger can't tell (the small "seen" pictures) as a grey circle. Pictures
-  // there are hidden until iMessenger has looked at them, so a photo never shows
+  // VN Mess can't tell (the small "seen" pictures) as a grey circle. Pictures
+  // there are hidden until VN Mess has looked at them, so a photo never shows
   // for a moment; those that aren't people's (photos sent) are let through.
   const AVATARS_HIDDEN = 'data-imessenger-hide-avatars';
   const AVATAR = 'data-imessenger-avatar';
@@ -81,7 +81,7 @@
   // laid out yet (no size) waits for the next look. Facebook may also give a
   // picture already looked at another source (or another person): it is
   // looked at again, and a picture's own source kept for when the switch is
-  // turned off is the new one. (iMessenger's own initials don't count.)
+  // turned off is the new one. (VN Mess's own initials don't count.)
   let pictureFrame = 0;
   const avatarWatcher = new MutationObserver((records) => {
     for (const { type, target } of records) {

@@ -42,5 +42,5 @@ window.__imessengerTyping = async () => {
   document.execCommand('delete');
   await sleep(500);
   const fps = Math.round(1000 / (frames.reduce((a, b) => a + b, 0) / frames.length));
-  return { engine: /Chrome\//.test(navigator.userAgent) ? 'Chrome' : 'iMessenger', typedCorrectly: typed, boxEmptyAfter: !box.textContent.trim(), pageWorkMs: stats(work), keyToScreenMs: stats(toScreen), framesWhileTyping: { fps, over34ms: frames.filter((x) => x > 34).length, over50ms: frames.filter((x) => x > 50).length } };
+  return { engine: /Chrome\//.test(navigator.userAgent) ? 'Chrome' : 'VN Mess', typedCorrectly: typed, boxEmptyAfter: !box.textContent.trim(), pageWorkMs: stats(work), keyToScreenMs: stats(toScreen), framesWhileTyping: { fps, over34ms: frames.filter((x) => x > 34).length, over50ms: frames.filter((x) => x > 50).length } };
 };
