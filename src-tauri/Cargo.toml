@@ -1,6 +1,6 @@
 [package]
 name = "imessenger"
-version = "1.4.0"
+version = "1.4.1"
 description = "VN Mess — unofficial desktop client for Messenger on the web (based on fMess)"
 authors = ["toanbku"]
 license = "MIT"
