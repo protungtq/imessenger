@@ -1,6 +1,6 @@
-# VN Mess 1.4.1
+# VN Mess 1.4.2
 
-Bản sửa icon: huy hiệu trên icon giao diện Zalo/WhatsApp/Teams đổi sang icon VN Mess mới (trước còn huy hiệu Messenger cũ), và file cài đặt Windows (setup) giờ mang icon VN Mess thay icon mặc định của trình cài đặt. Thêm bản Linux ARM64.
+Đổi icon ứng dụng sang bản nền đỏ (bong bóng chat + tem chim lạc), gồm icon chính, huy hiệu trên icon giao diện Zalo/WhatsApp/Teams và icon file cài đặt Windows.
 
 Mã định danh, dữ liệu đăng nhập, cài đặt và cơ chế tự cập nhật giữ nguyên.
 
