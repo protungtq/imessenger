@@ -72,6 +72,7 @@
     try {
       localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? '1' : '0');
     } catch {}
+    scheduleSearchSync?.();
   };
   let windowButtons = { at: 0, specs: [] };
   const windowButtonAt = (x, y) => {
@@ -148,6 +149,28 @@
     const placeholder = document.querySelector('[role="navigation"] input[type="search"]')?.placeholder ?? '';
     if (box.textContent !== placeholder) box.textContent = placeholder;
   }, 500);
+  // While Messenger's search field has the focus, <html> carries
+  // data-imessenger-searching, so a theme can show the field (and its results)
+  // where its own box was; data-imessenger-search-results too while Messenger
+  // shows its results (a listbox under the field), so the field and the
+  // results can be drawn as one card.
+  const SEARCHING = 'data-imessenger-searching';
+  const SEARCH_RESULTS = 'data-imessenger-search-results';
+  const isSearchField = (el) => el instanceof Element && el.matches('[role="navigation"] input[type="search"]');
+  const resultsWatcher = new MutationObserver(() => {
+    document.documentElement.toggleAttribute(SEARCH_RESULTS, Boolean(document.querySelector('ul[role="listbox"]')));
+  });
+  document.addEventListener('focusin', (event) => {
+    if (!isSearchField(event.target)) return;
+    document.documentElement.setAttribute(SEARCHING, '');
+    resultsWatcher.observe(document.body, { childList: true, subtree: true });
+  });
+  document.addEventListener('focusout', (event) => {
+    if (!isSearchField(event.target) || isSearchField(event.relatedTarget)) return;
+    resultsWatcher.disconnect();
+    document.documentElement.removeAttribute(SEARCHING);
+    document.documentElement.removeAttribute(SEARCH_RESULTS);
+  });
 
   // A theme can put quick reactions in a message's hover actions (the Teams
   // look's emoji row): --imessenger-quick-reactions on :root, emoji as codepoints
@@ -159,7 +182,8 @@
   // found by its icon) and picks the same emoji there, which also takes the
   // reaction back if it is already yours; an emoji the picker doesn't show
   // just closes it.
-  const REACT_ICON = 'M111 203a9.5';
+  // Its icon as Facebook drew it until December 2026, and since.
+  const REACT_ICONS = ['M111 203a9.5', 'M13.5 10a1.5'];
   // Messenger's emoji URLs carry a checksum, so they are learnt from the
   // pictures it shows (its reaction picker has these six); one not seen yet
   // is written as text.
@@ -187,9 +211,10 @@
     return quickReactions.list;
   };
   const reactButton = (row) =>
-    [...row.querySelectorAll('[role="toolbar"] [role="button"]')].find((button) =>
-      button.querySelector('svg path')?.getAttribute('d')?.startsWith(REACT_ICON),
-    );
+    [...row.querySelectorAll('[role="toolbar"] [role="button"]')].find((button) => {
+      const path = button.querySelector('svg path')?.getAttribute('d') ?? '';
+      return REACT_ICONS.some((start) => path.startsWith(start));
+    });
   const addQuickReactions = (row) => {
     const list = quickReactionList();
     const react = list.length && reactButton(row);
@@ -229,6 +254,33 @@
       if (!row || !quickReactionList().length) return;
       // The actions are drawn a moment after the pointer arrives.
       for (const ms of [0, 120, 400]) setTimeout(() => addQuickReactions(row), ms);
+    },
+    { capture: true, passive: true },
+  );
+  // A theme's hover card may keep the messages behind it from the pointer, so
+  // it can be reached (the Teams look's bridge: a strip across the chat). Text
+  // under that strip couldn't be selected (#76). The way to the card is one
+  // move, while a press on text comes after the pointer has stopped: once it
+  // rests in the card's box but on none of its buttons, the card's toolbar
+  // carries data-imessenger-rested, for the theme to let the pointer through. It
+  // is on the toolbar, which goes when Messenger moves the actions to the
+  // message now under the pointer.
+  const RESTED = 'data-imessenger-rested';
+  const REST_MS = 150;
+  const REST_PX = 4;
+  let rest = { toolbar: null, x: 0, y: 0, timer: 0 };
+  document.addEventListener(
+    'mousemove',
+    (event) => {
+      const over = event.target instanceof Element ? event.target : null;
+      const toolbar = over?.closest('[role="main"] [data-scope="messages_table"] [role="toolbar"]') ?? null;
+      const onButton = Boolean(toolbar && over.closest('[role="button"]'));
+      if (onButton) toolbar.removeAttribute(RESTED);
+      const waits = toolbar && !onButton && !event.buttons ? toolbar : null;
+      // A hand that holds still still shakes a little.
+      if (waits && waits === rest.toolbar && Math.hypot(event.clientX - rest.x, event.clientY - rest.y) < REST_PX) return;
+      clearTimeout(rest.timer);
+      rest = { toolbar: waits, x: event.clientX, y: event.clientY, timer: waits ? setTimeout(() => waits.setAttribute(RESTED, ''), REST_MS) : 0 };
     },
     { capture: true, passive: true },
   );

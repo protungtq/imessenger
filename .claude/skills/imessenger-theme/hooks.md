@@ -52,7 +52,7 @@ grep -rn "data-imessenger\|--imessenger\|imessenger-account\|UNDER_EVERY_THEME" 
 | `[data-tauri-drag-region]` | macOS only: VN Mess's transparent strip, `--imessenger-title-bar` tall, z-index max, that drags the window | A taller band can make it taller (`height: 48px !important`) and cut a hole where a real control sits (`clip-path: polygon(evenodd, outer…, hole…)`), so the control gets the clicks. Window buttons (below) need no hole |
 | `html[data-imessenger-logged-out]` | login pages | (rarely needed) |
 | `html[data-imessenger-main]`, `[data-imessenger-overlay-scrollbars]` | VN Mess's own scroll bars: thin native overlay ones on macOS, hidden plus a floating `#imessenger-scroll-indicator` elsewhere | Don't restyle `::-webkit-scrollbar` against it. `--chat-scrollbar-thumb-color` is all a theme needs. |
-| `html[data-imessenger-hide-avatars]`, `[data-imessenger-avatar="initial"/"none"]` | Hide profile pictures (Settings › Appearance) is on: people's pictures in the list, header, messages and details are swapped with `content: url(<initials svg>)` (`initial`), or left alone when not a person's (`none`) | Never use `content:` on people's pictures yourself; `zoom` and sizes are fine. Test the theme with it on |
+| `html[data-imessenger-hide-avatars]`, `[data-imessenger-avatar="initial"/"none"]` | Hide profile pictures (Settings › Appearance) is on: people's pictures in the list, header, messages and details are swapped with `content: url(<silhouette svg>)`, one person or a group (`initial`), or left alone when not a person's (`none`) | Never use `content:` on people's pictures yourself; `zoom` and sizes are fine. Test the theme with it on |
 | `[data-imessenger-list]`, `[data-imessenger-chat-row]`, `.imessenger-pane-edge` | the chat list nav, the row holding chat + details, the 9px resize handles (z-index 5, line colour `--primary-button-background`) | Don't cover or hide the handles |
 
 ## `data-imessenger-ui` marks
@@ -72,6 +72,7 @@ input, so a fresh DOM may go up to a second without its marks. A mark that no lo
 | `voice-clip`, `attach`, `sticker`, `gif`, `emoji` | composer buttons | start of their `svg path d` (`COMPOSER_ICONS`). Breaks if Facebook redraws an icon. |
 | `like` / `send` | the button in the composer's last `<span>`: `like` while it holds an `<img>` (the chat's quick reaction) or Messenger's own thumbs-up `<svg>` (its path starts `M16,9.1c`, `THUMBS_UP` in 09-marks.js), `send` otherwise | structure, re-marked on input. **History (0.1.21):** the default thumbs-up used to be marked `send` on an empty box, and a theme that showed `send` as a send button sent a 👍. It is `like` now; still check the composer in a chat whose quick reaction is the default 👍. |
 | `more-actions` | any other composer button outside the text field. While typing, Messenger folds attach/sticker/gif into one "+", which gets this mark. | structure |
+| `record-bar` | while recording a voice clip, the composer child holding the clip's `[role=timer]` (with `record-stop`, then `record-play`, and the clip's progress), in the field's place; not the last `<span>` (send). `record-cancel` comes after send's span. | structure; taken off once the timer goes |
 | `edit-composer` | while a message is edited, Facebook's edit box in the composer's place: two rows, `edit-bar` then `edit-box` | from the text box outwards: each step the next box with another `[role=button]` in it (field, row, this), below the box holding `[role=log]` |
 | `edit-bar` | its first row: the title ("Edit message", an `h3`) and `edit-cancel` (X) | structure |
 | `edit-box` | its second row; its child is the row of `edit-field` and `edit-done` | structure |
@@ -186,6 +187,9 @@ instead: `--imessenger-search-box: 1` on `:root` makes VN Mess add `#imessenger-
 `<body>`, a `role=button` div that carries the field's (translated) placeholder and
 focuses Messenger's field on click. Style the box where the target has its search; fold
 Messenger's field until it has the focus (Teams puts its row over the title row then).
+While the field has the focus, `<html>` carries `data-imessenger-searching`, and
+`data-imessenger-search-results` too while Messenger's results (`ul[role=listbox]`) are up, so
+the field and its results can be drawn as one card where the box was (Google Chat).
 
 ## Quick reactions in a message's hover actions: `--imessenger-quick-reactions`
 
@@ -205,6 +209,11 @@ After a quick-reaction click the message row (`[data-scope="messages_table"]`) c
 Messenger's own actions close once a reaction is picked. Hide it with `visibility`, not
 `display: none`: Messenger's picker is anchored to the react button while VN Mess picks.
 
+Once the pointer rests (150 ms) in a message's actions but on none of their buttons, the
+actions' `[role="toolbar"]` carries `data-imessenger-rested`. A theme whose card has a
+see-through part to keep it while the pointer goes up to it (Teams' bridge) lets the
+pointer through there then, so the text under it can be selected (#76).
+
 ## A message's hover actions
 
 No marks; found by structure and icons (2026-11-02):
@@ -212,7 +221,7 @@ No marks; found by structure and icons (2026-11-02):
 | What | Selector |
 |---|---|
 | The actions' box (present only while hovered) | `[role="toolbar"] > [role="presentation"] > [role="presentation"]:has([role="button"])` |
-| React, reply, more | `[role="button"]:has(path[d^="M111 203a9.5"])`, `…"M101 936.5c"`, `…"M456 410a2"` (each in `div > span > div`, 28px) |
+| React, reply, more | `[role="button"]:has(path:is([d^="M111 203a9.5"], [d^="M13.5 10a1.5"]))`, `…"M101 936.5c"` or `"M6.497 1.035C"`, `…"M456 410a2"` or `"M8.25 4a1.75"` (each in `div > span > div`, 28px). The second of each is Facebook's redraw of December 2026; list both |
 | The actions' column | `[data-scope="messages_table"] > [role="presentation"] > [role="presentation"]:has(> [role="presentation"] > [role="toolbar"])`; `[role="toolbar"]` itself is `position: relative` |
 | Your message vs theirs | the row content (`[data-scope="messages_table"] > [role="presentation"]`) is `row-reverse` for yours; its first column is the read-receipt one, `> [role="presentation"]:first-child > [role="presentation"] > [role="none"]`; theirs holds the picture column. Flag it and use `@container style()` |
 | The time shown on hover | a normal `[role="tooltip"]` |

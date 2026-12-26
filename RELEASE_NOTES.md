@@ -1,8 +1,18 @@
-# VN Mess 1.4.2
+# VN Mess 1.5.0
 
-Đổi icon ứng dụng sang bản nền đỏ (bong bóng chat + tem chim lạc), gồm icon chính, huy hiệu trên icon giao diện Zalo/WhatsApp/Teams và icon file cài đặt Windows.
+Đồng bộ với fMess v0.1.43 của tác giả Toan Ho (gộp các bản v0.1.40–v0.1.43):
 
-Mã định danh, dữ liệu đăng nhập, cài đặt và cơ chế tự cập nhật giữ nguyên.
+- **Giao diện Google Chat**: Cài đặt › Theme › Google Chat, có cả sáng lẫn tối, icon ứng dụng đổi theo kèm huy hiệu VN Mess.
+- **Cửa sổ hẹp**: dưới 780 px chỉ hiện danh sách hoặc đoạn chat, có mũi tên quay lại; Ctrl+K (⌘K trên Mac) mở tìm kiếm.
+- **Bảng phím tắt**: Ctrl+/ (⌘/ trên Mac).
+- **Thông báo**: mỗi tin nhắn chỉ báo một lần — chat mã hoá không còn báo trùng, nhiều tin tới cùng một giây không tin nào bị bỏ sót, tin mã hoá mở chậm vẫn hiện nội dung trong thông báo.
+- **Windows**: icon thanh tác vụ hiện số đoạn chat chưa đọc (tối đa 9+), đổi theo theme ngay; đóng cửa sổ xuống khay trả RAM nhanh hơn, mỗi tin chỉ kêu một lần.
+- **Mac**: icon trên thanh menu một màu trắng/đen theo các icon bên cạnh.
+- **Ẩn ảnh đại diện**: hiện hình người/nhóm có màu thay cho chữ cái đầu.
+- **Giao diện WhatsApp** giống WhatsApp Desktop hiện tại; số tin chưa đọc thống nhất ở mọi giao diện và cỡ cửa sổ; file tải nhỏ hơn, đổi cài đặt không nạp lại cả giao diện.
+- **Linux**: cài `.deb` bằng `apt` có luôn bộ giải mã xem video trong chat; AppImage/`.rpm` tự cài thêm `gstreamer1.0-libav` (Debian/Ubuntu).
+
+Mã định danh, dữ liệu đăng nhập, cài đặt, khóa ký và cơ chế tự cập nhật giữ nguyên.
 
 ## Nguồn gốc & tác giả
 

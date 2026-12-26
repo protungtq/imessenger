@@ -21,8 +21,9 @@ earlier part declares, and the numbers set that order.
 | 10-selection | What can be selected; Select All; spell check in fields (Settings); a copied image pastes as the image |
 | 11-scrollbars | Overlay scroll bars |
 | 12-viewer | The photo/video viewer: its buttons and zoom |
-| 13-shortcuts | Keyboard shortcuts |
-| 14-notifications | Web notifications to the system's, with sender and chat; `say` for VN Mess's own words |
+| 13-shortcuts | Keyboard shortcuts and the list of them (Ctrl+/) |
+| 14-notifications | Web notifications to the system's, with sender and chat; which chats are unread; `say` for VN Mess's own words |
+| 15-chat-news | Which messages, reactions and missed calls to notify about: each once |
 | 15-unread-badge | The unread count for the Dock and taskbar |
 | 16-read-ahead | Reading recent chats ahead so they open at once |
 | 17-pinned-chats | Pinned chats at the top of the inbox (server-synced mobile pins merged with local desktop overrides) |

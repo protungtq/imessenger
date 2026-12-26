@@ -34,7 +34,7 @@
     // A theme can show your picture and name (var(--imessenger-avatar), attr(data-imessenger-name)).
     const root = document.documentElement;
     if (contactPicture) root.style.setProperty('--imessenger-avatar', `url("${contactPicture}")`);
-    root.setAttribute('data-imessenger-name', window.require('CurrentUserInitialData').NAME || '');
+    setAccountName(window.require('CurrentUserInitialData').NAME || '');
   };
   const currentAccount = () => {
     try {

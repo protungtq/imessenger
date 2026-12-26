@@ -15,16 +15,16 @@
   // check changes (FACTORY_REWRITES); patching isMessengerPWA or VisibilityAPI
   // themselves changed far more of the page and made it sluggish.
   // VN Mess passes its settings in before this script (window.__imessengerSettings);
-  // a change to this one reloads the page and comes through localStorage.
+  // a change to this one reloads the page and comes through sessionStorage.
   const settings = window.__imessengerSettings ?? {};
   let macCalls = settings.macCalls !== false;
   try {
-    const changed = localStorage.getItem('imessenger.macCalls');
+    const changed = sessionStorage.getItem('imessenger.macCalls');
     if (changed !== null) macCalls = changed !== '0';
   } catch {}
   let showPinnedChats = Boolean(settings.showPinnedChats);
   try {
-    const changed = localStorage.getItem('imessenger.showPinnedChats');
+    const changed = sessionStorage.getItem('imessenger.showPinnedChats');
     if (changed !== null) showPinnedChats = changed === '1';
   } catch {}
   const FORCED_GATES = macCalls ? { 16078: true } : {};
@@ -82,27 +82,18 @@
       exports.default = () => true;
       return true;
     },
-    // Messenger's notification for a new message carries only a title, text
-    // and one picture. The old desktop app showed the sender and, in a group,
-    // the group with its picture, and kept each chat's notifications
-    // together; VN Mess reads those details the way this module does.
+    // Messenger's own notification for a new message. VN Mess notifies itself,
+    // with this function's words, and lets Messenger do it only for a message
+    // it couldn't decide (15-chat-news): never both.
     MWDesktopNotifications(exports) {
       const trigger = exports.triggerLocalNotification;
       if (typeof trigger !== 'function') return false;
-      exports.triggerLocalNotification = function (db, message, ...rest) {
-        const notify = () => {
-          const details = readMessageDetails(db, message).catch(() => null);
-          messageDetails.set(String(message?.messageId), details);
-          if (messageDetails.size > 50) messageDetails.delete(messageDetails.keys().next().value);
-          try {
-            pageMessages.set(String(message?.messageId), { thread: String(int64(message.threadKey)), sent: Number(int64(message.timestampMs)) });
-            if (pageMessages.size > 50) pageMessages.delete(pageMessages.keys().next().value);
-          } catch {}
-          return trigger.call(this, db, message, ...rest);
-        };
-        // A computer back from sleep gets the messages it missed one by one,
-        // and Messenger would notify about each, read elsewhere or not.
-        return isOldNews(db, message).then((old) => (old ? undefined : notify()), notify);
+      composeNotification = trigger;
+      describeMessage = exports.getNotificationBody;
+      exports.triggerLocalNotification = async function (db, message, ...rest) {
+        if (!(await letMessengerTell(message))) return;
+        await noteSender(db, message).catch(() => {});
+        return trigger.call(this, db, message, ...rest);
       };
       return true;
     },

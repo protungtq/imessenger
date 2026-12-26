@@ -4,6 +4,10 @@
   // keeps the widths in its settings (localStorage didn't last: it came back
   // empty after a restart).
   //
+  // Below COMPACT_BREAKPOINT, single-pane compact mode (modeled on tori's
+  // responsive layout) prevents Messenger's off-screen list container from
+  // leaving a blank column or pushing the conversation off the right edge.
+  //
   // The list is the role="navigation" beside role="main". The details are the
   // second child of the row that holds the chat (CHAT_ROW, found from the
   // messages); Facebook adds and drops them in that row as they're opened
@@ -11,10 +15,18 @@
   const LIST_PANE = 'data-imessenger-list';
   const CHAT_ROW = 'data-imessenger-chat-row';
   const RESIZING = 'data-imessenger-resizing';
+  const COMPACT = 'data-imessenger-compact';
+  const COMPACT_DETAILS = 'data-imessenger-compact-details';
+  const DETAILS_OPEN = 'data-imessenger-details';
+  const COMPACT_BREAKPOINT = 780;
   // The chat keeps at least this much room.
   const MIN_CHAT_WIDTH = 360;
   const paneWidths = { ...settings.paneWidths };
-  const paneSelectors = { list: `html[${CHATS}] [${LIST_PANE}]`, details: `html[${CHATS}] [${CHAT_ROW}] > :nth-child(2)` };
+  const paneSelectors = {
+    list: `html[${CHATS}]:not([${COMPACT}]) [${LIST_PANE}]`,
+    details: `html[${CHATS}]:not([${COMPACT}]) [${CHAT_ROW}] > :nth-child(2)`,
+  };
+  let compactView = null;
   const edgeStyle = document.createElement('style');
   edgeStyle.textContent = `
     [${LIST_PANE}], [${CHAT_ROW}] > :nth-child(2) { position: relative; }
@@ -33,15 +45,122 @@
     .imessenger-pane-edge:hover::after { opacity: 0.6; transition-delay: 0.15s; }
     .imessenger-pane-edge.dragging::after { opacity: 0.6; transition-delay: 0s; }
     html[${RESIZING}], html[${RESIZING}] * { cursor: col-resize !important; -webkit-user-select: none !important; user-select: none !important; }
+
+    /* Compact single-pane mode for narrow windows (down to 420px). */
+    html[${CHATS}][${COMPACT}] .imessenger-pane-edge { display: none !important; }
+    html[${CHATS}][${COMPACT}] [${LIST_PANE}],
+    html[${CHATS}][${COMPACT}] [role="main"],
+    html[${CHATS}][${COMPACT}] [${CHAT_ROW}] {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    html[${CHATS}][${COMPACT}="chat"] [${LIST_PANE}] { display: none !important; }
+    html[${CHATS}][${COMPACT}="chat"] [role="main"] {
+      display: flex !important;
+      flex: 1 1 100% !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-shadow: none !important;
+      overflow-x: hidden !important;
+    }
+    html[${CHATS}][${COMPACT}="chat"] [${CHAT_ROW}] > :first-child {
+      flex: 1 1 100% !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+    html[${CHATS}][${COMPACT}="list"] [role="main"] { display: none !important; }
+    html[${CHATS}][${COMPACT}="list"] [${LIST_PANE}] {
+      display: flex !important;
+      flex: 1 1 100% !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      transform: none !important;
+      translate: none !important;
+      margin-left: 0 !important;
+      left: 0 !important;
+      position: relative !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+    html[${CHATS}][${COMPACT}="list"] [${LIST_PANE}] > div {
+      transform: none !important;
+      translate: none !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+    html[${CHATS}][${COMPACT}="chat"][${COMPACT_DETAILS}] [${CHAT_ROW}] > :first-child {
+      display: none !important;
+    }
+    html[${CHATS}][${COMPACT}="chat"][${COMPACT_DETAILS}] [${CHAT_ROW}] > :nth-child(2) {
+      display: flex !important;
+      flex: 1 1 100% !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      position: relative !important;
+    }
+    html[${CHATS}][${COMPACT}]:not([${MEDIA}]) :is([role="dialog"], [role="menu"], [role="listbox"]) {
+      max-width: calc(100vw - 16px) !important;
+      box-sizing: border-box !important;
+    }
+    .imessenger-compact-back,
+    .imessenger-compact-details-back {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--mwp-header-button-color, var(--primary-icon, inherit));
+      cursor: pointer;
+      flex: 0 0 36px;
+    }
+    .imessenger-compact-back:hover,
+    .imessenger-compact-details-back:hover {
+      background: var(--hover-overlay, rgba(128, 128, 128, 0.15));
+    }
+    .imessenger-compact-back svg,
+    .imessenger-compact-details-back svg {
+      width: 22px;
+      height: 22px;
+    }
+    html[${CHATS}][${COMPACT}="chat"] .imessenger-compact-back {
+      display: inline-flex;
+      margin-right: 4px;
+    }
+    html[${CHATS}][${COMPACT}="chat"] .imessenger-compact-back[hidden] {
+      display: none !important;
+    }
+    html[${CHATS}][${COMPACT}="chat"][${COMPACT_DETAILS}] .imessenger-compact-details-back {
+      display: inline-flex;
+      position: absolute;
+      top: 14px;
+      left: 12px;
+      z-index: 6;
+    }
   `;
   withRoot((root) => root.append(edgeStyle));
   const widthStyle = document.createElement('style');
   // A set width doesn't shrink with the window (it would stop following the
   // pointer near the limit); instead it is capped so the chat keeps its room,
-  // and the details theirs (Facebook's minimum, 300).
-  const paneCaps = { list: `calc(100% - ${MIN_CHAT_WIDTH + 300}px)`, details: `calc(100% - ${MIN_CHAT_WIDTH}px)` };
-  const paneWidthRule = (pane, width) =>
-    `${paneSelectors[pane]} { flex: 0 0 ${width}px !important; width: ${width}px !important; max-width: ${paneCaps[pane]} !important; }`;
+  // and the details theirs (Facebook's minimum, 300) only when details is open.
+  const paneCap = (pane) =>
+    pane === 'list' && document.documentElement?.hasAttribute(DETAILS_OPEN)
+      ? `calc(100% - ${MIN_CHAT_WIDTH + 300}px)`
+      : `calc(100% - ${MIN_CHAT_WIDTH}px)`;
+  const paneWidthRule = (pane, width) => {
+    const base = `${paneSelectors[pane]} { flex: 0 0 ${width}px !important; width: ${width}px !important; max-width: calc(100% - ${MIN_CHAT_WIDTH}px) !important; }`;
+    if (pane !== 'list') return base;
+    return `${base}\nhtml[${CHATS}][${DETAILS_OPEN}]:not([${COMPACT}]) [${LIST_PANE}] { max-width: calc(100% - ${MIN_CHAT_WIDTH + 300}px) !important; }`;
+  };
   const showPaneWidths = () => {
     widthStyle.textContent = Object.entries(paneWidths)
       .filter(([pane, width]) => paneSelectors[pane] && width > 0)
@@ -55,9 +174,142 @@
     window.__TAURI_INTERNALS__?.invoke('set_pane_widths', { widths: paneWidths }).catch(() => {});
   };
 
+  const BACK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.42-1.41L7.83 13H20v-2Z"/></svg>';
+  const backLabel = () => (typeof language !== 'undefined' && language === 'vi' ? 'Quay lại danh sách chat' : 'Back to chats');
+  const compactBack = document.createElement('button');
+  compactBack.type = 'button';
+  compactBack.className = 'imessenger-compact-back';
+  compactBack.innerHTML = BACK_ICON;
+  compactBack.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    compactView = 'list';
+    syncCompact();
+  });
+  const compactDetailsBack = document.createElement('button');
+  compactDetailsBack.type = 'button';
+  compactDetailsBack.className = 'imessenger-compact-details-back';
+  compactDetailsBack.innerHTML = BACK_ICON;
+  compactDetailsBack.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    document.querySelector('[data-imessenger-ui="info"]')?.click();
+    setTimeout(syncCompact, 60);
+  });
+
+  const nativeBackButton = (header) => {
+    if (!header) return null;
+    const title = header.querySelector('h1, h2, h3');
+    const titleLeft = title?.getBoundingClientRect().left ?? Number.POSITIVE_INFINITY;
+    for (const btn of header.querySelectorAll('[role="button"], a[role="link"]')) {
+      if (btn === compactBack || btn.classList?.contains('imessenger-compact-back')) continue;
+      if (btn.querySelector('img, svg image')) continue;
+      if (!btn.querySelector('svg')) continue;
+      const box = btn.getBoundingClientRect();
+      if (box.width <= 0 || box.height <= 0) continue;
+      if (box.right <= titleLeft + 8) return btn;
+    }
+    return null;
+  };
+  // The header's first line: the box that holds both the name and the buttons.
+  // The header itself stacks its lines (the chat's, then a pinned message), so
+  // a button put straight into it would take a line of its own.
+  const headerLine = (header) => {
+    const title = header.querySelector('h1, h2, h3');
+    let line = title && header.querySelector('[data-imessenger-ui="info"], [data-imessenger-ui="video-call"], [data-imessenger-ui="audio-call"]');
+    while (line && line !== header && !line.contains(title)) line = line.parentElement;
+    return line || header;
+  };
+  const visibleOverlay = () =>
+    [...document.querySelectorAll('[role="dialog"], [role="menu"], [role="listbox"]')].some((el) => {
+      const box = el.getBoundingClientRect();
+      if (box.width <= 1 || box.height <= 1) return false;
+      const st = getComputedStyle(el);
+      return st.display !== 'none' && st.visibility !== 'hidden';
+    });
+  // A chat just opened (clicked in the list, or from Search, a notification, a
+  // shortcut: the address changes) has no messages for a moment: that is not
+  // "no chat open". The pane shown stays until they are there.
+  const OPENING_MS = 10000;
+  let compactOpened = -Infinity;
+  let compactThread = null;
+  const openCompactChat = () => {
+    compactView = 'chat';
+    compactOpened = performance.now();
+  };
+  // Search's field is in the list: a narrow window showing a chat goes back to
+  // the list first (Ctrl+K, a theme's search box).
+  const showCompactList = () => {
+    if (compactView !== 'chat') return;
+    compactView = 'list';
+    syncCompact();
+  };
+  const syncCompact = () => {
+    const root = document.documentElement;
+    if (!root) return;
+    if (window.opener || !onChatsPage()) {
+      root.removeAttribute(COMPACT);
+      root.removeAttribute(COMPACT_DETAILS);
+      root.removeAttribute(DETAILS_OPEN);
+      compactBack.remove();
+      compactDetailsBack.remove();
+      compactView = null;
+      return;
+    }
+    const thread = location.pathname.match(/\/t\/([^/]+)/)?.[1] ?? null;
+    if (thread !== compactThread) {
+      compactThread = thread;
+      if (thread) openCompactChat();
+    }
+    const isCompact = window.innerWidth <= COMPACT_BREAKPOINT;
+    if (!isCompact) {
+      root.removeAttribute(COMPACT);
+      root.removeAttribute(COMPACT_DETAILS);
+      compactBack.hidden = true;
+      compactDetailsBack.remove();
+      return;
+    }
+    const main = document.querySelector('[role="main"]');
+    const hasLog = Boolean(main?.querySelector('[role="log"]'));
+    if (compactView !== 'list' && compactView !== 'chat') {
+      compactView = hasLog ? 'chat' : 'list';
+    }
+    const opening = !hasLog && compactView === 'chat' && performance.now() - compactOpened < OPENING_MS;
+    if (!hasLog && compactView === 'chat' && !opening) {
+      compactView = 'list';
+    }
+    root.setAttribute(COMPACT, opening ? (root.getAttribute(COMPACT) ?? 'list') : compactView);
+    const label = backLabel();
+    compactBack.setAttribute('aria-label', label);
+    compactBack.setAttribute('title', label);
+    compactDetailsBack.setAttribute('aria-label', label);
+    compactDetailsBack.setAttribute('title', label);
+
+    const header = main?.querySelector('[data-imessenger-ui="chat-header"]');
+    if (compactView === 'chat' && header) {
+      const hasNative = Boolean(nativeBackButton(header));
+      compactBack.hidden = hasNative;
+      const line = headerLine(header);
+      if (!hasNative && compactBack.parentElement !== line) line.prepend(compactBack);
+    } else {
+      compactBack.hidden = true;
+    }
+
+    const row = chatRow();
+    const log = main?.querySelector('[role="log"]');
+    const details = row?.contains(log) && row.children.length > 1 ? row.children[1] : null;
+    const showDetails = compactView === 'chat' && Boolean(details);
+    root.toggleAttribute(COMPACT_DETAILS, showDetails);
+    if (showDetails && details) {
+      if (compactDetailsBack.parentElement !== details) details.prepend(compactDetailsBack);
+    } else {
+      compactDetailsBack.remove();
+    }
+  };
+
   const chatRow = () => document.querySelector(`[${CHAT_ROW}]`);
   const startPaneDrag = (event, edge) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || document.documentElement.hasAttribute(COMPACT)) return;
     const pane = edge.dataset.pane;
     const el = edge.parentElement;
     if (!el) return;
@@ -86,7 +338,7 @@
         frame = 0;
         el.style.setProperty('flex', `0 0 ${width}px`, 'important');
         el.style.setProperty('width', `${width}px`, 'important');
-        el.style.setProperty('max-width', paneCaps[pane], 'important');
+        el.style.setProperty('max-width', paneCap(pane), 'important');
       });
     };
     const end = () => {
@@ -132,7 +384,10 @@
   };
   let searchedLog = null;
   const syncPanes = () => {
-    if (window.opener || !onChatsPage()) return;
+    if (window.opener || !onChatsPage()) {
+      syncCompact();
+      return;
+    }
     const main = document.querySelector('[role="main"]');
     const list = main?.parentElement?.querySelector(':scope > [role="navigation"]');
     if (list && !list.hasAttribute(LIST_PANE)) {
@@ -155,20 +410,93 @@
       }
     }
     const details = row?.contains(log) && row.children.length > 1 ? row.children[1] : null;
+    document.documentElement?.toggleAttribute(DETAILS_OPEN, Boolean(details));
     if (details && detailsEdge.parentElement !== details) details.append(detailsEdge);
     else if (!details) detailsEdge.remove();
     markUi(main, list, log, details);
+    syncCompact();
   };
   setInterval(syncPanes, 1000);
+  // Keep initial [data-imessenger-list] / header marks and compact mode immediate
+  // without waiting for the first 1-second interval tick.
+  let paneFrame = 0;
+  const scheduleSyncPanes = () => {
+    paneFrame ||= requestAnimationFrame(() => {
+      paneFrame = 0;
+      syncPanes();
+    });
+  };
+  if (typeof MutationObserver !== 'undefined') {
+    const paneObserver = new MutationObserver(() => {
+      if (window.opener || !onChatsPage()) return;
+      const list = document.querySelector(`[${LIST_PANE}]`);
+      const header = document.querySelector('[data-imessenger-ui="chat-header"]');
+      if (!list?.isConnected || !header?.isConnected) scheduleSyncPanes();
+    });
+    withRoot((root) => paneObserver.observe(root, { childList: true, subtree: true }));
+  }
+  scheduleSyncPanes();
+  if (document.readyState === 'loading' && document.addEventListener) {
+    document.addEventListener('DOMContentLoaded', scheduleSyncPanes, { once: true });
+  }
   // Opening a chat or its details is a click; look again once it has drawn.
   document.addEventListener(
     'click',
-    () => {
+    (event) => {
+      if (document.documentElement?.hasAttribute(COMPACT) && event.target instanceof Element) {
+        const row = event.target.closest(`[${LIST_PANE}] [role="row"]`);
+        if (row && !event.target.closest('[aria-haspopup="menu"]')) {
+          openCompactChat();
+          syncCompact();
+        } else {
+          const header = event.target.closest('[data-imessenger-ui="chat-header"]');
+          const back = header && nativeBackButton(header);
+          if (back && (back === event.target || back.contains(event.target))) {
+            compactView = 'list';
+            syncCompact();
+          }
+        }
+      }
       searchedLog = null;
       setTimeout(syncPanes, 50);
       setTimeout(syncPanes, 400);
     },
     { capture: true, passive: true },
   );
-  window.addEventListener('resize', () => (searchedLog = null), { passive: true });
-
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      const root = document.documentElement;
+      if (!root?.hasAttribute(COMPACT) || event.defaultPrevented || event.isComposing) return;
+      if (event.key !== 'Escape' || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      if (root.hasAttribute(MEDIA) || visibleOverlay()) return;
+      if (root.hasAttribute(COMPACT_DETAILS)) {
+        const info = document.querySelector('[data-imessenger-ui="info"]');
+        if (info) {
+          event.preventDefault();
+          event.stopPropagation();
+          info.click();
+          setTimeout(syncCompact, 60);
+        }
+        return;
+      }
+      if (compactView === 'chat' && !document.querySelector('[data-imessenger-ui="edit-composer"]')) {
+        const box = document.querySelector('[data-imessenger-ui="composer"] [role="textbox"]');
+        if (!box || !box.textContent.trim()) {
+          event.preventDefault();
+          event.stopPropagation();
+          compactView = 'list';
+          syncCompact();
+        }
+      }
+    },
+    true,
+  );
+  window.addEventListener(
+    'resize',
+    () => {
+      searchedLog = null;
+      syncPanes();
+    },
+    { passive: true },
+  );

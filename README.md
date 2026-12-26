@@ -39,7 +39,7 @@ a window of their own again and makes it feel like the old app.
 - **Block Typing.** Nobody sees "typing…" while you draft.
 - **Messenger's settings in one place.** Sounds, Do Not Disturb, dark mode and
   active status next to VN Mess's own, synced with your phone.
-- **Themes.** Messenger's own look, or Zalo, WhatsApp and Teams looks, each in light
+- **Themes.** Messenger's own look, or Zalo, WhatsApp, Teams and Google Chat looks, each in light
   and dark. Add your own from a CSS file.
 - **Keyboard first.** Shortcuts below; opening a chat puts the cursor in its message box.
 - **Zoomable photos.** Pinch or double-click in the photo viewer.
@@ -85,6 +85,7 @@ On Windows and Linux, use Ctrl instead of ⌘.
 | `⌘⇧H` | Back to the chat list |
 | `⌘+` / `⌘−` / `⌘0` | Zoom in / out / actual size |
 | `⌘,` | Settings |
+| `⌘/` | Show these shortcuts |
 
 ## Compared with other apps
 
@@ -94,7 +95,7 @@ Checked on November 1, 2026: each project's GitHub page, its latest Mac download
 |---|---|---|---|---|---|
 | Made for | Messenger | Messenger | Messenger | Many services in one app | All of Facebook, feed included |
 | Source code | Open (MIT) | Closed | Open (MIT) | Open (Apache 2.0) | – |
-| Mac download | 4.3 MB | 9.6 MB | 98 MB | 160 MB | – |
+| Mac download | 5.4 MB | 9.6 MB | 98 MB | 160 MB | – |
 | Built on | System webview (Tauri) | System webview (Tauri) | Electron | Electron | Your browser |
 | Mac app signed | Yes, notarized | No | Yes | Yes, notarized | – |
 | Latest release | November 2026 | September 2026 | January 2026, before messenger.com closed | September 2026 | – |
@@ -107,7 +108,8 @@ VN Mess shows facebook.com/messages in your system's own webview. You sign in on
 Facebook's page; VN Mess never sees your password, has no server and sends no
 analytics. The page can ask VN Mess for only a handful of things, like showing a
 notification (`src-tauri/capabilities/messenger-web.json`); it can't read your
-files or run programs.
+files or run programs. The [privacy policy](https://fmess.app/privacy) says what goes to
+whom, what stays on your computer and how to delete it.
 
 ## Make a theme
 
@@ -156,6 +158,8 @@ which Facebook keeps behind a flag; VN Mess turns it on (Settings → Calls).
 - Facebook changes its web app often; an update on their side can break something
   until VN Mess catches up.
 - On Linux, calls depend on WebKitGTK's WebRTC support.
+- On Linux, videos in chats need FFmpeg's codecs for GStreamer: `gstreamer1.0-libav` on
+  Debian and Ubuntu (`apt install ./VN Mess-linux.deb` brings it along).
 - On Windows and Linux, the webview may throttle a hidden window.
 
 ## Credits

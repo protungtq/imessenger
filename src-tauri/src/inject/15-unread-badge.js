@@ -1,16 +1,31 @@
-  // The Dock badge counts unread chats in the list, muted ones left out (see
-  // unreadChats); the page title counts Facebook's own notifications instead.
+  // The Dock badge counts the newest chats that are unread, muted ones left out
+  // (see countUnreadChats); the page title counts Facebook's own notifications
+  // instead.
   let lastUnread = -1;
-  // Reading the list lays the page out, so it is read again only after the
-  // list has changed: a message came in, a chat was read or muted.
+  // They are counted again only after a change: a message came in, a chat was
+  // read or muted. Messenger's copy says so, also while the list is out of
+  // sight (a narrow window, a search, the archive); the list says so too, in
+  // case that copy can't be read.
+  let watchingChats = false;
+  const watchChats = async () => {
+    const messenger = await messengerChats();
+    if (!messenger || watchingChats) return;
+    const { ReQL, threads } = messenger;
+    try {
+      ReQL.fromTableAscending(threads).subscribe(() => {
+        listChanged = true;
+      });
+      watchingChats = true;
+    } catch {}
+  };
   let watchedList = null;
   let listChanged = true;
   let counting = false;
-  let fallbackTimer = 0;
   const listWatcher = new MutationObserver(() => {
     listChanged = true;
   });
   setInterval(async () => {
+    if (onChatsPage()) startNews();
     // Wait until scrolling stops.
     if (counting || !onChatsPage() || performance.now() - lastScrollAt < 1000) return;
     const list = document.querySelector('[role="grid"] [role="row"] a[href*="/messages/"]')?.closest('[role="grid"]') ?? null;
@@ -25,21 +40,15 @@
     counting = true;
     let count;
     try {
-      count = (await unreadChats(chatLinks())).length;
+      if (!watchingChats) await watchChats();
+      count = await countUnreadChats();
     } finally {
       counting = false;
     }
     if (count === lastUnread) return;
-    // The list fills in while the page loads; that isn't new mail.
-    const rose = lastUnread >= 0 && count > lastUnread && performance.now() > 10000;
     lastUnread = count;
     // A theme can show it (attr(data-imessenger-unread)).
     if (count) document.documentElement.setAttribute('data-imessenger-unread', count);
     else document.documentElement.removeAttribute('data-imessenger-unread');
     invoke('set_unread_count', { count }).catch(() => {});
-    // Rises close together make one notification.
-    if (rose && !document.hasFocus()) {
-      clearTimeout(fallbackTimer);
-      fallbackTimer = setTimeout(notifyNewestChat, 1500);
-    }
   }, 2000);

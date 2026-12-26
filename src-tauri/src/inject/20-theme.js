@@ -32,6 +32,21 @@
   // Not in call windows (popups): their screens are Facebook's dark ones, and
   // a theme's colours, made for the chats, left dark text on black there and
   // white on white.
+  // It goes in once the page has its <body>, so it is last from the start: put
+  // in before and moved to the end after the load, all its rules (up to 930 KB
+  // of them) were read and the page's styles worked out twice. Until the
+  // <body> is there only VN Mess's loading screen shows.
+  const withBody = (use) =>
+    withRoot((root) => {
+      if (document.body) return use(root);
+      const wait = new MutationObserver(() => {
+        if (!document.body) return;
+        wait.disconnect();
+        use(root);
+      });
+      wait.observe(root, { childList: true });
+    });
+  let placingTheme = false;
   const applyTheme = (next) => {
     theme = next?.css && !window.opener ? next : null;
     // What the last theme asked for goes now, not at the next hover: its
@@ -39,20 +54,28 @@
     for (const group of document.querySelectorAll('.imessenger-quick-reactions')) group.remove();
     quickReactions.at = 0;
     windowButtons.at = 0;
-    withRoot((root) => {
+    if (placingTheme) return;
+    placingTheme = true;
+    withBody((root) => {
+      placingTheme = false;
       let style = document.getElementById(THEME);
-      if (!theme) return style?.remove();
-      if (!style) {
-        style = document.createElement('style');
-        style.id = THEME;
+      if (!theme) style?.remove();
+      else {
+        if (!style) {
+          style = document.createElement('style');
+          style.id = THEME;
+        }
+        style.textContent = (theme.light ? lightColours() : '') + UNDER_EVERY_THEME + theme.css;
+        root.append(style);
       }
-      style.textContent = (theme.light ? lightColours() : '') + UNDER_EVERY_THEME + theme.css;
-      root.append(style);
+      try {
+        scheduleSearchSync?.();
+      } catch {}
     });
   };
   applyTheme(settings.theme);
-  // Facebook's stylesheets (and their light colours) arrive with the page.
-  window.addEventListener('load', () => theme && applyTheme(theme));
+  // Facebook's stylesheets, and the light colours in them, arrive with the page.
+  window.addEventListener('load', () => theme?.light && applyTheme(theme));
 
   // The font picked in Settings (#42), for Messenger's text and the message
   // box. Facebook sets its fonts on each element through many variables, so
@@ -101,15 +124,21 @@
   };
   applyFont(settings.font, settings.fontFaces);
 
-  // Called by VN Mess after every page load and when its settings change.
+  // Called by VN Mess after every page load and when its settings change. The
+  // theme and the font come along only when they changed (see settings.rs).
   window.__imessengerApplySettings = (next) => {
+    try {
+      if (typeof next.macCalls === 'boolean') sessionStorage.setItem('imessenger.macCalls', next.macCalls ? '1' : '0');
+      if (typeof next.showPinnedChats === 'boolean') sessionStorage.setItem('imessenger.showPinnedChats', next.showPinnedChats ? '1' : '0');
+    } catch {}
     privacy.blockTyping = Boolean(next.blockTyping);
     language = next.lang;
+    notificationsOn = next.notifications !== false;
     setHideAvatars(Boolean(next.hideAvatars));
     setRedactMode(Boolean(next.redactMode));
     setSpellCheck(next.spellCheck !== false);
-    if (next.theme?.css !== theme?.css || Boolean(next.theme?.light) !== Boolean(theme?.light)) applyTheme(next.theme);
-    applyFont(next.font, next.fontFaces);
+    if ('theme' in next && (next.theme?.css !== theme?.css || Boolean(next.theme?.light) !== Boolean(theme?.light))) applyTheme(next.theme);
+    if ('font' in next) applyFont(next.font, next.fontFaces);
     try {
       applyPinnedSettings();
     } catch {}

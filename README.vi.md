@@ -40,7 +40,7 @@ trải nghiệm như ứng dụng gốc.
 - **Ẩn trạng thái đang nhập.** Đối phương không thấy "đang nhập…" khi bạn soạn tin.
 - **Cài đặt Messenger tập trung.** Âm thanh, Không làm phiền, Dark Mode và trạng
   thái hoạt động nằm cạnh cài đặt của VN Mess, đồng bộ với điện thoại.
-- **Theme.** Giao diện Messenger gốc, hoặc kiểu Zalo, WhatsApp, Teams, đủ cả sáng lẫn
+- **Theme.** Giao diện Messenger gốc, hoặc kiểu Zalo, WhatsApp, Teams, Google Chat, đủ cả sáng lẫn
   tối. Tự thêm theme của bạn từ một file CSS.
 - **Tối ưu bàn phím.** Phím tắt bên dưới; mở đoạn chat là con trỏ nằm sẵn trong ô soạn tin.
 - **Zoom ảnh mượt mà.** Chụm hai ngón hoặc nhấp đúp trong trình xem ảnh.
@@ -85,6 +85,7 @@ Trên Windows và Linux, thay ⌘ bằng Ctrl.
 | `⌘⇧H` | Về danh sách chat |
 | `⌘+` / `⌘−` / `⌘0` | Phóng to / thu nhỏ / mặc định |
 | `⌘,` | Cài đặt |
+| `⌘/` | Xem bảng phím tắt |
 
 ## So với app khác
 
@@ -94,7 +95,7 @@ Kiểm tra ngày 1/11/2026: trang GitHub của từng dự án, bản tải về
 |---|---|---|---|---|---|
 | Làm cho | Messenger | Messenger | Messenger | Nhiều dịch vụ trong một app | Cả Facebook, có luôn feed |
 | Mã nguồn | Mở (MIT) | Đóng | Mở (MIT) | Mở (Apache 2.0) | – |
-| Dung lượng tải về (Mac) | 4.3 MB | 9.6 MB | 98 MB | 160 MB | – |
+| Dung lượng tải về (Mac) | 5.4 MB | 9.6 MB | 98 MB | 160 MB | – |
 | Nền tảng | Webview của hệ thống (Tauri) | Webview của hệ thống (Tauri) | Electron | Electron | Trình duyệt |
 | Ký số trên Mac | Có, Apple đã xác thực | Không | Có | Có, Apple đã xác thực | – |
 | Bản mới nhất | Tháng 11/2026 | Tháng 9/2026 | Tháng 1/2026, trước khi messenger.com đóng cửa | Tháng 9/2026 | – |
@@ -107,7 +108,8 @@ VN Mess hiển thị facebook.com/messages bằng webview có sẵn của hệ �
 đăng nhập trực tiếp trên trang của Facebook; VN Mess không thấy mật khẩu, không có
 máy chủ riêng và không gửi dữ liệu phân tích. Trang web chỉ được nhờ VN Mess làm vài
 việc như hiện thông báo (`src-tauri/capabilities/messenger-web.json`), không đọc
-được file hay chạy chương trình trên máy bạn.
+được file hay chạy chương trình trên máy bạn. [Chính sách quyền riêng
+tư](https://fmess.app/privacy?lang=vi) ghi rõ gửi gì cho ai, lưu gì trên máy và cách xóa.
 
 ## Tự làm theme
 
@@ -156,6 +158,8 @@ cờ; VN Mess bật cờ đó lên (Cài đặt → Calls).
 - Facebook thay đổi trang web liên tục; một bản cập nhật phía Facebook có thể làm
   hỏng tính năng cho tới khi VN Mess kịp vá.
 - Trên Linux, cuộc gọi phụ thuộc vào hỗ trợ WebRTC của WebKitGTK.
+- Trên Linux, muốn xem video trong chat thì cần bộ giải mã FFmpeg cho GStreamer: gói
+  `gstreamer1.0-libav` trên Debian và Ubuntu (`apt install ./VN Mess-linux.deb` tự cài kèm).
 - Trên Windows và Linux, webview có thể giảm tốc khi cửa sổ bị ẩn.
 
 ## Ghi công

@@ -23,6 +23,7 @@ const SEARCH: &str = "search";
 const NEW_MESSAGE: &str = "new-message";
 const NEXT_CHAT: &str = "next-chat";
 const PREVIOUS_CHAT: &str = "previous-chat";
+const SHORTCUTS: &str = "shortcuts";
 const SETTINGS: &str = "settings";
 const LOG_OUT: &str = "log-out";
 const ZOOM_IN: &str = "zoom-in";
@@ -50,6 +51,11 @@ pub fn install<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
                 show_main_window(tray.app_handle());
             }
         });
+    #[cfg(target_os = "macos")]
+    if let Some((image, one_colour)) = crate::icon::menu_bar(app) {
+        tray = tray.icon(image).icon_as_template(one_colour);
+    }
+    #[cfg(not(target_os = "macos"))]
     if let Some(icon) = app.default_window_icon() {
         tray = tray.icon(icon.clone());
     }
@@ -198,7 +204,13 @@ fn app_menu<R: Runtime>(app: &AppHandle<R>, lang: Lang) -> tauri::Result<Menu<R>
             &PredefinedMenuItem::close_window(app, Some(t("Close Window", "Đóng cửa sổ")))?,
         ],
     )?;
-    let help = Submenu::with_id_and_items(app, HELP_SUBMENU_ID, t("Help", "Trợ giúp"), true, &[])?;
+    let help = Submenu::with_id_and_items(
+        app,
+        HELP_SUBMENU_ID,
+        t("Help", "Trợ giúp"),
+        true,
+        &[&MenuItem::with_id(app, SHORTCUTS, t("Keyboard Shortcuts", "Phím tắt"), true, Some("CmdOrCtrl+/"))?],
+    )?;
     Menu::with_items(app, &[&app_submenu, &file, &edit, &view, &go, &window, &help])
 }
 
@@ -298,11 +310,12 @@ fn run<R: Runtime>(app: &AppHandle<R>, id: &str) {
             }
         }
         // The shortcuts live in inject.js; the menu shows them and forwards to them.
-        SEARCH | NEW_MESSAGE | NEXT_CHAT | PREVIOUS_CHAT => {
+        SEARCH | NEW_MESSAGE | NEXT_CHAT | PREVIOUS_CHAT | SHORTCUTS => {
             let call = match id {
                 SEARCH => "'search'",
                 NEW_MESSAGE => "'newMessage'",
                 NEXT_CHAT => "'moveChat', 1",
+                SHORTCUTS => "'help'",
                 _ => "'moveChat', -1",
             };
             if let Some(window) = window {

@@ -1,6 +1,7 @@
   // VN Mess's loading screen in place of Facebook's, in Messenger's colours
   // (set by VN Mess before this script), until the chat list is up. Login and
   // other pages show at once.
+  let pinnedSplashReady = () => true;
   if (!window.opener && window.__imessengerSplashLogo && /^\/messages(\/|$)/.test(location.pathname)) {
     const dark = window.__imessengerDark ?? matchMedia('(prefers-color-scheme: dark)').matches;
     const splashStyle = document.createElement('style');
@@ -49,9 +50,12 @@
     splash.innerHTML = `<img alt="" src="${window.__imessengerSplashLogo}"><span>VN Mess</span><i></i>`;
     withRoot((root) => root.append(splashStyle, splash));
     const shownAt = Date.now();
+    let firstRowAt = 0;
     const waitForChats = setInterval(() => {
+      const hasRow = Boolean(document.querySelector('[role="grid"] [role="row"]'));
+      if (hasRow && !firstRowAt) firstRowAt = Date.now();
       const ready =
-        document.querySelector('[role="grid"] [role="row"]') ||
+        (hasRow && (pinnedSplashReady() || Date.now() - firstRowAt >= 1500)) ||
         document.querySelector('input[name="email"], input[name="pass"]') ||
         !/^\/messages(\/|$)/.test(location.pathname) ||
         Date.now() - shownAt > 20000;
