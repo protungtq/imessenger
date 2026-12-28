@@ -11,7 +11,7 @@ use tauri::{
 
 use crate::{
     i18n::{self, pick, Lang},
-    downloads, icon, links,
+    downloads, icon, links, recover,
     settings::{self, Settings},
     AUTOSTART_ARG, MAIN_WINDOW,
 };
@@ -45,11 +45,13 @@ pub fn messages_url() -> Url {
 
 pub fn create_main_window<R: Runtime>(app: &AppHandle<R>, settings: &Settings) -> tauri::Result<()> {
     let launched_at_login = std::env::args().any(|arg| arg == AUTOSTART_ARG);
+    let restarted = recover::just_restarted(app);
+    let hidden = launched_at_login && settings.start_hidden && !restarted;
     let builder = WebviewWindowBuilder::new(app, MAIN_WINDOW, WebviewUrl::External(messages_url()))
         .title(settings.app_name())
         .inner_size(1100.0, 760.0)
         .min_inner_size(420.0, 520.0)
-        .visible(!(launched_at_login && settings.start_hidden))
+        .visible(!hidden)
         .on_page_load(|window, payload| match payload.event() {
             PageLoadEvent::Started => {
                 PAGE_ARRIVED.store(true, Ordering::Relaxed);
@@ -74,7 +76,17 @@ pub fn create_main_window<R: Runtime>(app: &AppHandle<R>, settings: &Settings) -
     let builder = builder
         .title_bar_style(tauri::TitleBarStyle::Overlay)
         .hidden_title(true);
+    // The theme's icon from the first moment. The window isn't kept hidden until
+    // its taskbar button has it too: it would show only once WebView2 is there,
+    // half a second later or more, with nothing to say that VN Mess is opening.
+    #[cfg(not(target_os = "macos"))]
+    let builder = match icon::initial_window_icon(app) {
+        Some(initial_icon) => builder.icon(initial_icon)?,
+        None => builder,
+    };
     let window = configure(builder, app, MAIN_WINDOW).build()?;
+    #[cfg(windows)]
+    icon::apply_to(&window);
     #[cfg(target_os = "macos")]
     draw_at_screen_rate(&window);
     #[cfg(windows)]
@@ -83,8 +95,14 @@ pub fn create_main_window<R: Runtime>(app: &AppHandle<R>, settings: &Settings) -
         let _ = window.set_zoom(settings.zoom);
     }
     #[cfg(windows)]
-    if launched_at_login && settings.start_hidden {
+    if hidden {
         rest_in_tray(&window);
+    }
+    // Windows gave the focus to another app as the old VN Mess closed, and opens
+    // the new one behind it. It only starts again while in use, or when asked.
+    #[cfg(windows)]
+    if restarted {
+        let _ = window.set_focus();
     }
     retry_until_loaded(window);
     Ok(())
@@ -422,10 +440,11 @@ fn initialization_script<R: Runtime>(app: &AppHandle<R>) -> String {
         Some(_) => "false",
         None => "null",
     };
-    let custom = icon::custom(app);
-    let logo = custom.as_deref().unwrap_or(SPLASH_LOGO);
+    let splash = icon::splash_logo(app);
+    let logo = splash.as_deref().unwrap_or(SPLASH_LOGO);
     let logo_type = if logo.starts_with(&[0, 0, 1, 0]) { "image/x-icon" } else { "image/png" };
     let logo = base64::engine::general_purpose::STANDARD.encode(logo);
+    let splash_name = serde_json::json!(settings.app_name());
     let debug = cfg!(debug_assertions);
     format!(
         "window.__imessengerTitleBarInset = {TITLE_BAR_INSET};\n\
@@ -433,6 +452,7 @@ fn initialization_script<R: Runtime>(app: &AppHandle<R>) -> String {
          window.__imessengerSettings = {};\n\
          window.__imessengerDark = {dark};\n\
          window.__imessengerSplashLogo = 'data:{logo_type};base64,{logo}';\n\
+         window.__imessengerSplashName = {splash_name};\n\
          {INJECTED_SCRIPT}",
         settings::page_settings_at_start(app, &settings)
     )

@@ -47,7 +47,8 @@
     `;
     const splash = document.createElement('div');
     splash.id = 'imessenger-splash';
-    splash.innerHTML = `<img alt="" src="${window.__imessengerSplashLogo}"><span>VN Mess</span><i></i>`;
+    splash.innerHTML = `<img alt="" src="${window.__imessengerSplashLogo}"><span></span><i></i>`;
+    splash.querySelector('span').textContent = window.__imessengerSplashName || 'VN Mess';
     withRoot((root) => root.append(splashStyle, splash));
     const shownAt = Date.now();
     let firstRowAt = 0;

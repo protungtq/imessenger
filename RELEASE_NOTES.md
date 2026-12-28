@@ -1,16 +1,11 @@
-# VN Mess 1.5.0
+# VN Mess 1.5.1
 
-Đồng bộ với fMess v0.1.43 của tác giả Toan Ho (gộp các bản v0.1.40–v0.1.43):
+Đồng bộ với fMess v0.1.44 của tác giả Toan Ho:
 
-- **Giao diện Google Chat**: Cài đặt › Theme › Google Chat, có cả sáng lẫn tối, icon ứng dụng đổi theo kèm huy hiệu VN Mess.
-- **Cửa sổ hẹp**: dưới 780 px chỉ hiện danh sách hoặc đoạn chat, có mũi tên quay lại; Ctrl+K (⌘K trên Mac) mở tìm kiếm.
-- **Bảng phím tắt**: Ctrl+/ (⌘/ trên Mac).
-- **Thông báo**: mỗi tin nhắn chỉ báo một lần — chat mã hoá không còn báo trùng, nhiều tin tới cùng một giây không tin nào bị bỏ sót, tin mã hoá mở chậm vẫn hiện nội dung trong thông báo.
-- **Windows**: icon thanh tác vụ hiện số đoạn chat chưa đọc (tối đa 9+), đổi theo theme ngay; đóng cửa sổ xuống khay trả RAM nhanh hơn, mỗi tin chỉ kêu một lần.
-- **Mac**: icon trên thanh menu một màu trắng/đen theo các icon bên cạnh.
-- **Ẩn ảnh đại diện**: hiện hình người/nhóm có màu thay cho chữ cái đầu.
-- **Giao diện WhatsApp** giống WhatsApp Desktop hiện tại; số tin chưa đọc thống nhất ở mọi giao diện và cỡ cửa sổ; file tải nhỏ hơn, đổi cài đặt không nạp lại cả giao diện.
-- **Linux**: cài `.deb` bằng `apt` có luôn bộ giải mã xem video trong chat; AppImage/`.rpm` tự cài thêm `gstreamer1.0-libav` (Debian/Ubuntu).
+- **Mac**: chat mã hoá không còn quay mãi sau một đêm gập máy.
+- **Chat mã hoá bị kẹt**: bấm Tải lại (Ctrl+R / ⌘R) thì ứng dụng tự mở lại; để yên khoảng một phút cũng tự xử lý, không làm khi đang gọi hoặc đang gõ.
+- **Windows**: icon thanh tác vụ nét hơn, số tin chưa đọc dễ đọc hơn.
+- **Giao diện WhatsApp**: tin trả lời và tin được trả lời chung một bong bóng; thanh cuộn, ô nhập và hình nền giống WhatsApp hơn.
 
 Mã định danh, dữ liệu đăng nhập, cài đặt, khóa ký và cơ chế tự cập nhật giữ nguyên.
 
